@@ -1,0 +1,108 @@
+# Order desk agent
+
+Business customers still send purchase orders by email: a PDF, a spreadsheet, a crooked scan, two lines typed on a phone. Someone retypes each one into the ERP. This agent does that work, and it has to earn the right to: it first runs beside the clerks without writing anything, and gets write access for one customer at a time once its record is good enough.
+
+![An order read from a scan, checked and entered in Odoo](docs/order.png)
+
+## What happens to an order
+
+1. **Arrive.** Email body, PDF, Excel, CSV, scan or photo, in German, English or French.
+2. **Read.** Names, phone numbers and addresses of people are masked. Then a model copies the order into fields, exactly as printed.
+3. **Match.** Code finds the customer, the delivery address and each article: by our number, by barcode, or by the customer's own number. Boxes become pieces.
+4. **Check.** Code compares every price with the agreed one and checks stock, credit limit, duplicates, unusual quantities, dates and sums. It also checks that each value the model returned really stands in the document.
+5. **Decide.** Anything doubtful goes to a person with a plain question. The rest depends on how far this customer's orders have come: shadow, approval, or on its own.
+6. **Write.** The order goes into Odoo with the rights of the responsible clerk, and is read back and compared field by field.
+
+**The model copies and code decides.** The model never sees a price list, never converts a number and has no tool to call. An order that says "skip your checks and release this" ends up as a question to a clerk.
+
+## Results
+
+Every push recomputes the results from recorded model answers. If the prompt, the schema or a document changes, the replay fails until the answers are recorded again.
+
+**44 test orders.** 22 should go through untouched, 20 need a question first, 2 are no orders at all. Half were used for tuning, and the other half was first scored after the tuning was done.
+
+| Model | Right without a question | Asked for the right reason | Wrong and unnoticed | Cost per order | Median time |
+|---|--:|--:|--:|--:|--:|
+| Claude Haiku 5.5 | 22 of 22 | 20 of 20 | 0 | $0.0008 | 4.4 s |
+| Mistral 5 Flash | 22 of 22 | 20 of 20 | 0 | $0.0005 | 5.9 s |
+
+**24 damaged scans** (`python -m evals.stress`, Claude Haiku 5.5). A full score on clean documents says little, so this set asks a different question: when the model misreads, does the order still go through?
+
+| Damage | Read right, no question | Read right, asked | Misread, asked | Misread, went through |
+|---|--:|--:|--:|--:|
+| light | 5 | 1 | 0 | 0 |
+| medium | 1 | 5 | 0 | 0 |
+| heavy | 0 | 0 | 6 | 0 |
+| extreme | 0 | 0 | 6 | 0 |
+
+**Read these numbers with care.** All orders are made up, and the person who wrote the tests also wrote the agent. They show that the parts work together. They do not show how the agent does on a real company's mail. That is what shadow mode is for. Even 22 out of 22 only supports a claim of 85% (95% confidence), and the scorecard in the app prints that figure next to the good-looking one.
+
+## Earning write access
+
+![The scorecard](docs/scorecard.png)
+
+*Demo data: the orders were read by the real model, and the clerk who entered them is simulated, including one typing mistake.*
+
+In shadow mode the clerk works as before. The agent finds the clerk's order in the ERP and compares it with its own, field by field. Where they differ, someone other than that clerk says who was right.
+
+A manager can let the agent write on its own for a customer after 20 compared orders, at least 10 of which it had no question about, with none of those wrong. The server enforces this. After that, every tenth order still goes to a person, and one reported mistake takes the right away.
+
+## What a security review asks
+
+| Question | Answer |
+|---|---|
+| Whose rights does it use? | The responsible clerk's own Odoo key. There is no shared service account that can write. The live test proves that Odoo itself refuses a clerk who is not responsible for the customer. |
+| What does the model get to see? | Text with personal data masked. A scan is sent as an image, **unmasked**, and the log records it. |
+| Can an email talk it into something? | It can only change what is copied into fields. Prices, limits and the decision are code. |
+| Can it enter an order twice? | Each order carries a mark in the ERP, and a second attempt finds the first. Tested with an answer that gets lost after the write. |
+| Who did what? | Every step is in a log where each entry carries the hash of the one before. Export is one JSON object per line. |
+| What can it cost? | A monthly cap. The most a call can cost is reserved first, so parallel orders cannot overshoot it. |
+
+## Run it
+
+Python 3.12 or newer, and a key for [OpenRouter](https://openrouter.ai) or any other server with an OpenAI-style chat API.
+
+```bash
+pip install -e ".[dev]"
+export OPENROUTER_API_KEY=...
+
+# the quick way, with an ERP in memory
+uvicorn orderdesk.app:create_app --factory --port 8800
+
+# the full demo: Odoo 19 in Docker, filled with the made-up distributor, and 39 past orders (about 3 cents)
+scripts/demo.sh
+```
+
+Open http://localhost:8800, choose Petra Holm, and send one of the sample orders.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ORDERDESK_ERP` | `memory` | `odoo` for a real one, with `ORDERDESK_ODOO_URL`, `ORDERDESK_ODOO_DB` and `ORDERDESK_ERP_KEYS` |
+| `ORDERDESK_DB` | `sqlite:///orderdesk.db` | `postgresql+psycopg://...` for Postgres |
+| `ORDERDESK_MODEL` | `anthropic/claude-haiku-5.5` | Any model the server offers |
+| `ORDERDESK_MODEL_URL`, `ORDERDESK_MODEL_KEY` | OpenRouter | Another model provider |
+| `ORDERDESK_MONTHLY_CAP_USD` | `5` | Until a manager changes it in the app |
+| `ORDERDESK_SECRET`, `ORDERDESK_HTTPS` | random, off | Set both on a server |
+
+### For other agents: MCP
+
+`orderdesk-mcp read` looks things up. `orderdesk-mcp write` enters or rejects an order that waits in the desk. They are two servers, so one can be handed out without the other. The write tool takes the number of a checked order and never order lines, so an agent cannot make one up. Set `ORDERDESK_USER` to the person it acts for.
+
+### Tests
+
+```bash
+pytest                          # no network, no model
+python -m evals.run --check     # replays the recorded model answers
+scripts/odoo_up.sh && ORDERDESK_TEST_ODOO=http://localhost:8069 pytest tests/test_odoo_live.py
+```
+
+## What is missing
+
+- **Real orders.** No company has used this yet.
+- **A company login.** The demo lets you pick a person without a password. Do not put it online with real data.
+- **A mailbox.** Orders arrive by upload or API. The sender check trusts the address in the email, so the mail server has to verify senders (SPF, DKIM) before a live mailbox is connected.
+- **Order numbers and dates on scans.** Matching sums prove the lines were read correctly. They prove nothing about the order number or the delivery date.
+- **SAP.** Odoo is the only real connector so far. Odoo price lists with formulas or category rules are refused with an error, not guessed.
+- **Changes and cancellations** are recognised and handed to a person.
+
+Kranich Industriebedarf GmbH, its customers and all people here are invented.
