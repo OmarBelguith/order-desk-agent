@@ -1,0 +1,15 @@
+services:
+  erp-db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres}
+    volumes: [erp-db:/var/lib/postgresql/data]
+  erp:
+    image: odoo:19
+    depends_on: [erp-db]
+    environment: {HOST: erp-db, USER: odoo, PASSWORD: odoo}
+    command: odoo -d kranich --no-database-list
+    ports: ["127.0.0.1:8069:8069"]
+    volumes: [erp-files:/var/lib/odoo]
+volumes:
+  erp-db:
+  erp-files:

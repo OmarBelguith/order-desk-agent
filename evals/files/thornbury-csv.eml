@@ -1,0 +1,32 @@
+From: imogen@thornbury-joinery.example
+To: bestellung@kranich.example
+Subject: Purchase Order TJ-3391
+Date: Mon, 04 Jan 2027 08:12:00 +0100
+Message-ID: <thornbury-csv@thornbury-joinery.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==thornbury-csv=="
+
+--==thornbury-csv==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hi,
+
+our order TJ-3391 is attached as a CSV file.
+Delivery by 20 January 2027 please.
+
+Thanks
+Imogen Clarke
+
+--==thornbury-csv==
+Content-Type: text/csv
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="TJ-3391.csv"
+MIME-Version: 1.0
+
+T3VyIHBhcnQgbm8uO0Rlc2NyaXB0aW9uO1F0eTtVbml0O1ByaWNlIEVVUjtBbW91bnQgRVVSDQpU
+Si1XUy01NjA7SG9semJhdXNjaHJhdWJlIFRlbGxlcmtvcGYgNSwweDYwIFRYMjUgdmVyemlua3Q7
+NCwwMDA7cGNzOzAuMDU3MDsyMjguMDANClRKLVdTLTQ0MDtIb2x6YmF1c2NocmF1YmUgVGVsbGVy
+a29wZiA0LDB4NDAgVFgyMCB2ZXJ6aW5rdDs1LDAwMDtwY3M7MC4wMzAwOzE1MC4wMA0K
+
+--==thornbury-csv==--

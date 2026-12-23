@@ -1,0 +1,22 @@
+From: imogen@thornbury-joinery.example
+To: bestellung@kranich.example
+Subject: Purchase order TJ-3410
+Date: Mon, 04 Jan 2027 08:12:00 +0100
+Message-ID: <thornbury-clean@thornbury-joinery.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Hello,
+
+PO: TJ-3410
+Account: 30012
+
+1) TJ-WS-440 Wood screws 4.0x40, 2,500 pcs @ 30.00 per 1,000
+2) HS-0460-0120-ZN, 200 pcs @ 15.20 per 100
+
+Deliver to: Unit 6, Mill Lane, Bristol BS35 2AA
+Required: 26 January 2027
+
+Kind regards
+Imogen Clarke

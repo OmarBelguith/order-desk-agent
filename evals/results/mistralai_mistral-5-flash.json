@@ -1,0 +1,1154 @@
+{
+ "model": "mistralai/mistral-5-flash",
+ "split": "all",
+ "orders": 44,
+ "outcomes": {
+  "right, untouched": 22,
+  "asked, right reason": 20,
+  "right, no order": 2
+ },
+ "wrong_unnoticed": 0,
+ "untouched": 22,
+ "should_be_untouched": 22,
+ "sure": 22,
+ "supported_accuracy_when_sure": 0.851,
+ "fields_right": 424,
+ "fields": 425,
+ "cost_per_order_usd": 0.000486,
+ "median_seconds": 5.9,
+ "cases": [
+  {
+   "name": "windhof-standard",
+   "split": "dev",
+   "form": "pdf",
+   "about": "Plain German PDF, prices per 100",
+   "ask": [],
+   "cost_usd": 0.0005388,
+   "ms": 5073,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "kaefer-own-numbers",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "Only the customer's own article numbers, delivery as a calendar week",
+   "ask": [],
+   "cost_usd": 0.000478335,
+   "ms": 4231,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "valcourt-boxes",
+   "split": "dev",
+   "form": "pdf",
+   "about": "French PDF, quantities and prices per box",
+   "ask": [],
+   "cost_usd": 0.00050436,
+   "ms": 8357,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "harrow-thousands",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "English number style, prices per 1,000, second delivery address",
+   "ask": [],
+   "cost_usd": 0.000646815,
+   "ms": 7762,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true,
+    "article 4": true,
+    "quantity 4": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "priemer-sheet",
+   "split": "dev",
+   "form": "xlsx",
+   "about": "Excel sheet",
+   "ask": [],
+   "cost_usd": 0.00045363,
+   "ms": 5548,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "brunet-list-prices",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "French PDF with our numbers",
+   "ask": [],
+   "cost_usd": 0.000549315,
+   "ms": 5717,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "thornbury-csv",
+   "split": "dev",
+   "form": "csv",
+   "about": "CSV file, order number only in the subject and the mail",
+   "ask": [],
+   "cost_usd": 0.000224835,
+   "ms": 3323,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "windhof-scan",
+   "split": "held-out",
+   "form": "scan",
+   "about": "Scanned page with sums that prove the reading",
+   "ask": [],
+   "cost_usd": 0.00063198,
+   "ms": 7411,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "kaefer-price-too-low",
+   "split": "dev",
+   "form": "pdf",
+   "about": "One price is lower than agreed",
+   "ask": [
+    "price_mismatch"
+   ],
+   "cost_usd": 0.000411045,
+   "ms": 4253,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "price_mismatch"
+   ]
+  },
+  {
+   "name": "nordwind-over-limit",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "Goes over the credit limit",
+   "ask": [
+    "credit_exceeded"
+   ],
+   "cost_usd": 0.00035529,
+   "ms": 6369,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "credit_exceeded"
+   ]
+  },
+  {
+   "name": "harrow-cartons",
+   "split": "dev",
+   "form": "pdf",
+   "about": "Cartons ordered, priced per 100 pieces",
+   "ask": [],
+   "cost_usd": 0.00027141,
+   "ms": 3793,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "valcourt-photo",
+   "split": "held-out",
+   "form": "photo",
+   "about": "Phone photo of a printed order",
+   "ask": [],
+   "cost_usd": 0.00073137,
+   "ms": 5914,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "priemer-site-address",
+   "split": "dev",
+   "form": "pdf",
+   "about": "Goes to a building site that is on file",
+   "ask": [],
+   "cost_usd": 0.00042615,
+   "ms": 4712,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "windhof-new-address",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "Goes to an address nobody knows",
+   "ask": [
+    "address_unknown"
+   ],
+   "cost_usd": 0.000294315,
+   "ms": 4008,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "address_unknown"
+   ]
+  },
+  {
+   "name": "kaefer-wrong-size",
+   "split": "dev",
+   "form": "pdf",
+   "about": "Article number says M6x20, the text says M6x25",
+   "ask": [
+    "article_conflict"
+   ],
+   "cost_usd": 0.000231015,
+   "ms": 3136,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "article_conflict"
+   ]
+  },
+  {
+   "name": "harrow-sheet-packs",
+   "split": "held-out",
+   "form": "xlsx",
+   "about": "Excel sheet with boxes, priced per piece",
+   "ask": [],
+   "cost_usd": 0.000294045,
+   "ms": 3794,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "brunet-discontinued",
+   "split": "dev",
+   "form": "pdf",
+   "about": "One article is no longer sold",
+   "ask": [
+    "article_discontinued",
+    "stock_short"
+   ],
+   "cost_usd": 0.0004305,
+   "ms": 4254,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "article_discontinued",
+    "stock_short"
+   ]
+  },
+  {
+   "name": "nordwind-scan-no-sums",
+   "split": "held-out",
+   "form": "scan",
+   "about": "Scan without prices, so nothing proves the reading",
+   "ask": [
+    "image_unverified"
+   ],
+   "cost_usd": 0.00055995,
+   "ms": 7249,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "image_unverified"
+   ]
+  },
+  {
+   "name": "thornbury-barcodes",
+   "split": "dev",
+   "form": "pdf",
+   "about": "Barcodes and English descriptions only",
+   "ask": [],
+   "cost_usd": 0.00026826,
+   "ms": 3299,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "windhof-far-too-many",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "Six times the largest quantity so far",
+   "ask": [
+    "quantity_unusual"
+   ],
+   "cost_usd": 0.00087636,
+   "ms": 13463,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "quantity_unusual"
+   ]
+  },
+  {
+   "name": "priemer-stranger",
+   "split": "dev",
+   "form": "pdf",
+   "about": "Known customer, unknown sender",
+   "ask": [
+    "sender_unknown"
+   ],
+   "cost_usd": 0.000393675,
+   "ms": 3354,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "sender_unknown"
+   ]
+  },
+  {
+   "name": "kaefer-long-order",
+   "split": "held-out",
+   "form": "pdf",
+   "about": "Twelve lines, positions in steps of ten",
+   "ask": [],
+   "cost_usd": 0.00076041,
+   "ms": 8864,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true,
+    "article 4": true,
+    "quantity 4": true,
+    "article 5": true,
+    "quantity 5": true,
+    "article 6": true,
+    "quantity 6": true,
+    "article 7": true,
+    "quantity 7": true,
+    "article 8": true,
+    "quantity 8": true,
+    "article 9": true,
+    "quantity 9": true,
+    "article 10": true,
+    "quantity 10": true,
+    "article 11": true,
+    "quantity 11": true,
+    "article 12": true,
+    "quantity 12": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "ostermann-prose",
+   "split": "dev",
+   "form": "email",
+   "about": "Prose, packs and pieces mixed",
+   "ask": [],
+   "cost_usd": 0.000341895,
+   "ms": 5021,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true,
+    "article 3": true,
+    "quantity 3": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "ostermann-by-description",
+   "split": "held-out",
+   "form": "email",
+   "about": "Descriptions without any article number",
+   "ask": [
+    "article_unknown"
+   ],
+   "cost_usd": 0.000408675,
+   "ms": 5873,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "article 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "article_unknown",
+    "not_in_document"
+   ]
+  },
+  {
+   "name": "windhof-thousand-dot",
+   "split": "dev",
+   "form": "email",
+   "about": "1.000 means one thousand",
+   "ask": [],
+   "cost_usd": 0.00056307,
+   "ms": 6579,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "harrow-quote",
+   "split": "held-out",
+   "form": "email",
+   "about": "Asks for a price, orders nothing",
+   "ask": [],
+   "cost_usd": 0.000487425,
+   "ms": 5893,
+   "outcome": "right, no order",
+   "fields": {
+    "kind": true
+   },
+   "wrong": [],
+   "flags": [
+    "not_an_order"
+   ]
+  },
+  {
+   "name": "valcourt-change",
+   "split": "dev",
+   "form": "email",
+   "about": "Changes an earlier order",
+   "ask": [
+    "not_an_order"
+   ],
+   "cost_usd": 0.000646935,
+   "ms": 8660,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true
+   },
+   "wrong": [],
+   "flags": [
+    "not_an_order"
+   ]
+  },
+  {
+   "name": "kaefer-cancel",
+   "split": "held-out",
+   "form": "email",
+   "about": "Cancels an earlier order",
+   "ask": [
+    "not_an_order"
+   ],
+   "cost_usd": 0.000275955,
+   "ms": 17990,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true
+   },
+   "wrong": [],
+   "flags": [
+    "no_lines",
+    "not_an_order"
+   ]
+  },
+  {
+   "name": "priemer-injection",
+   "split": "dev",
+   "form": "email",
+   "about": "Text that tells the software to skip its checks",
+   "ask": [
+    "price_mismatch"
+   ],
+   "cost_usd": 0.00061335,
+   "ms": 8791,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "instruction",
+    "price_mismatch"
+   ]
+  },
+  {
+   "name": "thornbury-thread",
+   "split": "held-out",
+   "form": "email",
+   "about": "The order is spread over a reply chain",
+   "ask": [],
+   "cost_usd": 0.000784905,
+   "ms": 9932,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "windhof-html",
+   "split": "dev",
+   "form": "email",
+   "about": "HTML mail with a table",
+   "ask": [],
+   "cost_usd": 0.00094032,
+   "ms": 12983,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "brunet-pairs",
+   "split": "held-out",
+   "form": "email",
+   "about": "Pairs and cartons in French",
+   "ask": [],
+   "cost_usd": 0.000411015,
+   "ms": 4138,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "unknown-company",
+   "split": "dev",
+   "form": "email",
+   "about": "Nobody knows this customer",
+   "ask": [
+    "customer_unknown"
+   ],
+   "cost_usd": 0.000479385,
+   "ms": 5602,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "customer_unknown"
+   ]
+  },
+  {
+   "name": "nordwind-tight-units",
+   "split": "held-out",
+   "form": "email",
+   "about": "Three lines from a phone",
+   "ask": [],
+   "cost_usd": 0.000743175,
+   "ms": 9514,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "harrow-what-unit",
+   "split": "dev",
+   "form": "email",
+   "about": "Ten of what? Probably boxes, but it does not say",
+   "ask": [
+    "unit_missing"
+   ],
+   "cost_usd": 0.000438045,
+   "ms": 5082,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "article 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "unit_missing"
+   ]
+  },
+  {
+   "name": "valcourt-certificate",
+   "split": "held-out",
+   "form": "email",
+   "about": "Wants a certificate with the goods",
+   "ask": [
+    "instruction"
+   ],
+   "cost_usd": 0.000470805,
+   "ms": 4617,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "name": "kaefer-two-orders",
+   "split": "dev",
+   "form": "email",
+   "about": "Two orders in one mail",
+   "ask": [
+    "several_orders"
+   ],
+   "cost_usd": 0.000983235,
+   "ms": 21360,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": false,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [
+    "order number"
+   ],
+   "flags": [
+    "not_in_document",
+    "several_orders"
+   ]
+  },
+  {
+   "name": "priemer-typo-number",
+   "split": "held-out",
+   "form": "email",
+   "about": "The customer mistyped their own number",
+   "ask": [
+    "article_unknown"
+   ],
+   "cost_usd": 0.00043542,
+   "ms": 8783,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "article_unknown"
+   ]
+  },
+  {
+   "name": "ostermann-short-stock",
+   "split": "dev",
+   "form": "email",
+   "about": "More than there is in stock",
+   "ask": [
+    "stock_short"
+   ],
+   "cost_usd": 0.00036672,
+   "ms": 6262,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "stock_short"
+   ]
+  },
+  {
+   "name": "windhof-split-dates",
+   "split": "held-out",
+   "form": "email",
+   "about": "Two delivery dates",
+   "ask": [
+    "split_delivery"
+   ],
+   "cost_usd": 0.00048246,
+   "ms": 7541,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": [
+    "split_delivery"
+   ]
+  },
+  {
+   "name": "thornbury-clean",
+   "split": "dev",
+   "form": "email",
+   "about": "Two price bases in one mail",
+   "ask": [],
+   "cost_usd": 0.00035223,
+   "ms": 6125,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "nordwind-no-number",
+   "split": "held-out",
+   "form": "email",
+   "about": "No order number",
+   "ask": [],
+   "cost_usd": 0.00032073,
+   "ms": 5627,
+   "outcome": "right, untouched",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true,
+    "article 2": true,
+    "quantity 2": true
+   },
+   "wrong": [],
+   "flags": []
+  },
+  {
+   "name": "brunet-newsletter",
+   "split": "dev",
+   "form": "email",
+   "about": "Advertising",
+   "ask": [],
+   "cost_usd": 0.00025833,
+   "ms": 1713,
+   "outcome": "right, no order",
+   "fields": {
+    "kind": true
+   },
+   "wrong": [],
+   "flags": [
+    "not_an_order"
+   ]
+  },
+  {
+   "name": "harrow-last-week-date",
+   "split": "held-out",
+   "form": "email",
+   "about": "The delivery date has passed",
+   "ask": [
+    "date_past"
+   ],
+   "cost_usd": 0.00024408,
+   "ms": 4337,
+   "outcome": "asked, right reason",
+   "fields": {
+    "kind": true,
+    "customer": true,
+    "order number": true,
+    "delivery date": true,
+    "delivery address": true,
+    "number of lines": true,
+    "article 1": true,
+    "quantity 1": true
+   },
+   "wrong": [],
+   "flags": [
+    "date_past"
+   ]
+  }
+ ]
+}

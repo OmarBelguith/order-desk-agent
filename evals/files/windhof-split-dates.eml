@@ -1,0 +1,18 @@
+From: einkauf@windhof-metallbau.example
+To: bestellung@kranich.example
+Subject: Bestellung WH-27-0031
+Date: Mon, 04 Jan 2027 08:12:00 +0100
+Message-ID: <windhof-split-dates@windhof-metallbau.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Guten Tag,
+
+Bestellung WH-27-0031
+
+Pos 1: WM-4711, 2000 Stk, Lieferung 18.01.2027
+Pos 2: WM-4731, 5000 Stk, Lieferung 08.02.2027
+
+Mit freundlichen Grüßen
+Sabine Trautmann
