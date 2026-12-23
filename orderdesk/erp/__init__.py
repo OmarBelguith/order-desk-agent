@@ -1,3 +1,3 @@
-from .base import ERP, ERPDenied, ERPError, Erps, ERPUnavailable
+from .base import ERP, Credit, ERPDenied, ERPError, Erps, ERPUnavailable
 
-__all__ = ["ERP", "ERPDenied", "ERPError", "ERPUnavailable", "Erps"]
+__all__ = ["ERP", "Credit", "ERPDenied", "ERPError", "ERPUnavailable", "Erps"]

@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 
 from ..domain import Address, Article, Customer, OrderLine, SalesOrder, StoredOrder
-from .base import ERPDenied, ERPError, ERPUnavailable
+from .base import Credit, ERPDenied, ERPError, ERPUnavailable
 
 MASTER_DATA_SECONDS = 60
 
@@ -153,14 +153,14 @@ class OdooERP:
         rows = self.call("product.product", "read", ids=[self._product(sku)["id"]], fields=["free_qty"])
         return Decimal(str(rows[0]["free_qty"]))
 
-    def credit(self, customer_number: str) -> tuple[Decimal | None, Decimal]:
+    def credit(self, customer_number: str, lines: list[OrderLine]) -> Credit:
         """The limit, and what counts against it: open invoices plus orders that are not invoiced yet."""
         partner = self._customer(customer_number)["id"]
         row = self.call("res.partner", "read", ids=[partner], fields=["credit", "credit_limit", "use_partner_credit_limit"])[0]
         open_orders = self._all("sale.order", [["partner_id", "=", partner], ["state", "in", ["draft", "sent", "sale"]],
                                                ["invoice_status", "!=", "invoiced"]], ["amount_untaxed"])
         used = Decimal(str(row["credit"])) + sum((Decimal(str(o["amount_untaxed"])) for o in open_orders), Decimal(0))
-        return Decimal(str(row["credit_limit"])) if row["use_partner_credit_limit"] else None, used
+        return Credit(Decimal(str(row["credit_limit"])) if row["use_partner_credit_limit"] else None, used)
 
     def orders(self, customer_number: str, days: int = 365) -> list[StoredOrder]:
         since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")

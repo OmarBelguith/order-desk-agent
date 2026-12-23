@@ -77,12 +77,29 @@ Open http://localhost:8800, choose Petra Holm, and send one of the sample orders
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ORDERDESK_ERP` | `memory` | `odoo` for a real one, with `ORDERDESK_ODOO_URL`, `ORDERDESK_ODOO_DB` and `ORDERDESK_ERP_KEYS` |
+| `ORDERDESK_ERP` | `memory` | `odoo` for a real one, with `ORDERDESK_ODOO_URL`, `ORDERDESK_ODOO_DB` and `ORDERDESK_ERP_KEYS`; `sap` with `ORDERDESK_SAP`, a settings file (`sap.json`) |
 | `ORDERDESK_DB` | `sqlite:///orderdesk.db` | `postgresql+psycopg://...` for Postgres |
 | `ORDERDESK_MODEL` | `anthropic/claude-haiku-5.5` | Any model the server offers |
 | `ORDERDESK_MODEL_URL`, `ORDERDESK_MODEL_KEY` | OpenRouter | Another model provider |
 | `ORDERDESK_MONTHLY_CAP_USD` | `5` | Until a manager changes it in the app |
 | `ORDERDESK_SECRET`, `ORDERDESK_HTTPS` | random, off | Set both on a server |
+
+### SAP
+
+`orderdesk/erp/sap.py` talks to S/4HANA through its released OData services: sales orders, order simulation, business partners, products and stock. Each clerk signs in as their own SAP user. SAP works out the price and checks the credit by simulating the order, and the desk writes nothing when SAP would charge something else.
+
+**It has not met a real SAP system yet.** What it was tested against is a stand-in in this repository, `orderdesk/demo/sap.py`:
+
+- Every field, type and link the stand-in knows was compared with the definitions SAP publishes (`scripts/sap_definitions.py`), and it refuses anything else.
+- All 44 test orders give the same result through SAP's interface as through the in-memory ERP (`python -m evals.run --check --erp sap`).
+- How SAP behaves beyond its definitions is the author's understanding: which filters a system allows, when it runs the credit check, and the codes for units and partner functions, which can be changed in `sap.json`.
+
+```bash
+python -m orderdesk.demo.sap &      # the stand-in on port 8900; writes sap.json
+ORDERDESK_ERP=sap uvicorn orderdesk.app:create_app --factory --port 8800
+
+SAP_API_KEY=... python scripts/sap_sandbox.py    # tries SAP's public sandbox with a free key
+```
 
 ### For other agents: MCP
 
@@ -102,7 +119,8 @@ scripts/odoo_up.sh && ORDERDESK_TEST_ODOO=http://localhost:8069 pytest tests/tes
 - **A company login.** The demo lets you pick a person without a password. Do not put it online with real data.
 - **A mailbox.** Orders arrive by upload or API. The sender check trusts the address in the email, so the mail server has to verify senders (SPF, DKIM) before a live mailbox is connected.
 - **Order numbers and dates on scans.** Matching sums prove the lines were read correctly. They prove nothing about the order number or the delivery date.
-- **SAP.** Odoo is the only real connector so far. Odoo price lists with formulas or category rules are refused with an error, not guessed.
+- **A real SAP system.** The connector is tested against a stand-in only, see above. It handles articles counted in pieces, and its stock figure does not take off what other orders have reserved.
+- **Odoo price lists** with formulas or category rules are refused with an error, not guessed.
 - **Changes and cancellations** are recognised and handed to a person.
 
 Kranich Industriebedarf GmbH, its customers and all people here are invented.

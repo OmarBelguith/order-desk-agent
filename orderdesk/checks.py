@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import Decimal
 
-from .domain import Draft, DraftLine, ReadLine, ReadOrder, Severity, StoredOrder
-from .erp.base import ERP
+from .domain import Draft, DraftLine, OrderLine, ReadLine, ReadOrder, Severity, StoredOrder
+from .erp.base import ERP, Credit, ERPDenied, ERPError, ERPUnavailable
 from .intake import Incoming
 from .matching import key, match_address, match_article, match_customer
 from .parsing import fold, parse_date, parse_number, parse_price_basis, parse_unit
@@ -215,8 +216,11 @@ def _against_erp(draft: Draft, erp: ERP, waiting: list[StoredOrder], today: date
     for i, line in enumerate(draft.lines):
         if line.sku is None or line.quantity is None:
             continue
-        line.agreed_price = erp.price(number, line.sku, line.quantity)
-        if line.asked_price is None:
+        if not any(f.code == "article_discontinued" and f.line == i for f in draft.flags):
+            line.agreed_price = _asked(draft, i, erp.price, number, line.sku, line.quantity)
+        if line.agreed_price is None:
+            pass  # flagged already, and nothing to compare with
+        elif line.asked_price is None:
             draft.flag("price_absent", f"No price in the document. The agreed price is {line.agreed_price:.4f}.", i, NOTE)
         elif abs(line.asked_price - line.agreed_price) > line.agreed_price * PRICE_TOLERANCE:
             draft.flag("price_mismatch", f"The customer writes {line.asked_price:.4f} per piece, "
@@ -247,8 +251,22 @@ def _against_erp(draft: Draft, erp: ERP, waiting: list[StoredOrder], today: date
                 draft.flag("duplicate_content", f"{order.reference} has the same articles and quantities and is less than "
                            f"{DUPLICATE_DAYS} days old.")
                 break
-    limit, used = erp.credit(number)
-    value = sum((line.quantity * line.agreed_price for line in draft.lines
-                 if line.quantity is not None and line.agreed_price is not None), Decimal(0))
-    if limit is not None and used + value > limit:
+    priced = [OrderLine(sku=x.sku, quantity=x.quantity, unit_price=x.agreed_price) for x in draft.lines
+              if x.sku is not None and x.quantity is not None and x.agreed_price is not None]
+    value = sum((x.quantity * x.unit_price for x in priced), Decimal(0))
+    limit, used, passed = _asked(draft, None, erp.credit, number, priced) or Credit(None, Decimal(0))
+    if passed is False:
+        draft.flag("credit_exceeded", f"The ERP's own credit check stops this order of {value:.2f}.")
+    elif passed is None and limit is not None and used + value > limit:
         draft.flag("credit_exceeded", f"{used:.2f} open plus {value:.2f} for this order is over the credit limit of {limit:.2f}.")
+
+
+def _asked[T](draft: Draft, line: int | None, question: Callable[..., T], *about) -> T | None:
+    """An ERP can refuse to answer for one article. That is a question for a person, and no reason to drop the whole order."""
+    try:
+        return question(*about)
+    except (ERPDenied, ERPUnavailable):
+        raise
+    except ERPError as exc:
+        draft.flag("erp_refused", str(exc), line)
+        return None
