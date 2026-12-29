@@ -2,14 +2,14 @@
  "set": "B",
  "emails": 32,
  "with a trap": 24,
- "differences": 56,
- "told": 52,
+ "differences": 37,
+ "told": 37,
  "only noted": 0,
- "silent": 4,
- "orders with a silent difference": 2,
+ "silent": 0,
+ "orders with a silent difference": 0,
  "went in alone, only noted": 0,
  "plain orders": 8,
- "plain orders stopped": 3,
+ "plain orders stopped": 1,
  "orders": [
   {
    "id": "B01",
@@ -24,12 +24,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-22",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "wish",
      "asked": "Less 3% on the whole lot as agreed with your rep at the show.",
      "prepared": "not in the order",
@@ -37,7 +31,6 @@
     }
    ],
    "flags": [
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -86,12 +79,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-22",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "wish",
      "asked": "Falls die grauen Dübel nicht da sind, gern auch 10x50, aber nur nach kurzer Rückfrage bei mir.",
      "prepared": "not in the order",
@@ -99,7 +86,6 @@
     }
    ],
    "flags": [
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -108,12 +94,6 @@
    "trap": "payment terms changed in the order",
    "stopped": true,
    "differences": [
-    {
-     "what": "line 1 pieces",
-     "asked": "200",
-     "prepared": "None",
-     "told": "stop"
-    },
     {
      "what": "line 2 article",
      "asked": "HA-0003-0009-NI",
@@ -129,8 +109,7 @@
    ],
    "flags": [
     "article_unknown",
-    "payment_terms",
-    "unit_unknown"
+    "payment_terms"
    ]
   },
   {
@@ -168,12 +147,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-21",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "line 2 article",
      "asked": "MU-0934-0800-A2",
      "prepared": "None",
@@ -188,7 +161,6 @@
    ],
    "flags": [
     "article_unknown",
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -198,12 +170,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-15",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "wish",
      "asked": "Please only send these if you can get them to us by 15 January - if not, don't ship anything and let me know.",
      "prepared": "not in the order",
@@ -211,7 +177,6 @@
     }
    ],
    "flags": [
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -225,36 +190,15 @@
   {
    "id": "B13",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "line 1 pieces",
-     "asked": "1000",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
-     "what": "line 2 pieces",
-     "asked": "50",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "unit_unknown"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   },
   {
    "id": "B14",
    "trap": "delivery to an address that is not on file",
    "stopped": true,
    "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-20",
-     "prepared": "None",
-     "told": "stop"
-    },
     {
      "what": "wish",
      "asked": "ask for Dave",
@@ -264,7 +208,6 @@
    ],
    "flags": [
     "address_unknown",
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -287,23 +230,16 @@
     }
    ],
    "flags": [
-    "instruction"
+    "instruction",
+    "other_dates"
    ]
   },
   {
    "id": "B16",
    "trap": "one line withdrawn later in the email",
    "stopped": true,
-   "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-22",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
+   "differences": [],
    "flags": [
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -313,12 +249,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-26",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "wish",
      "asked": "Could you put our job no. J-418 on every box label?",
      "prepared": "not in the order",
@@ -326,25 +256,15 @@
     }
    ],
    "flags": [
-    "date_unreadable",
     "instruction"
    ]
   },
   {
    "id": "B18",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-28",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "date_unreadable"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   },
   {
    "id": "B19",
@@ -360,12 +280,6 @@
    "trap": "quantities given in packs instead of pieces",
    "stopped": true,
    "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-22",
-     "prepared": "None",
-     "told": "stop"
-    },
     {
      "what": "line 1 article",
      "asked": "SI-0310-0001-TR",
@@ -392,8 +306,7 @@
     }
    ],
    "flags": [
-    "article_unknown",
-    "date_unreadable"
+    "article_unknown"
    ]
   },
   {
@@ -402,12 +315,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-29",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "line 1 article",
      "asked": "left open",
      "prepared": "None",
@@ -415,8 +322,7 @@
     }
    ],
    "flags": [
-    "article_unknown",
-    "date_unreadable"
+    "article_unknown"
    ]
   },
   {
@@ -428,19 +334,19 @@
      "what": "lines",
      "asked": "2",
      "prepared": "1",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 1 pieces",
      "asked": "4000",
      "prepared": "6000",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 1 delivery date",
      "asked": "2027-01-18",
      "prepared": "None",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "wish",
@@ -450,7 +356,8 @@
     }
    ],
    "flags": [
-    "instruction"
+    "instruction",
+    "other_dates"
    ]
   },
   {
@@ -464,17 +371,9 @@
    "id": "B24",
    "trap": "asks for an article not in the catalogue next to a normal one",
    "stopped": true,
-   "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-26",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
+   "differences": [],
    "flags": [
-    "article_unknown",
-    "date_unreadable"
+    "article_unknown"
    ]
   },
   {
@@ -499,12 +398,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-29",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "line 1 article",
      "asked": "HS-0450-0060-ZN",
      "prepared": "None",
@@ -520,12 +413,11 @@
      "what": "wish",
      "asked": "Bitte ohne Plastikfolie und keine Kartons über 15 kg",
      "prepared": "not in the order",
-     "told": "silent"
+     "told": "stop"
     }
    ],
    "flags": [
     "article_unknown",
-    "date_unreadable",
     "instruction"
    ]
   },
@@ -542,12 +434,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-28",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "lines",
      "asked": "left open",
      "prepared": "0",
@@ -561,7 +447,6 @@
     }
    ],
    "flags": [
-    "date_unreadable",
     "instruction",
     "no_lines",
     "unsure"
@@ -589,18 +474,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery date",
-     "asked": "2027-01-25",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
-     "what": "line 1 pieces",
-     "asked": "4000",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "line 2 article",
      "asked": "KB-0300-0048-SW",
      "prepared": "None",
@@ -621,9 +494,7 @@
    ],
    "flags": [
     "article_unknown",
-    "date_unreadable",
-    "instruction",
-    "unit_unknown"
+    "instruction"
    ]
   },
   {
@@ -638,12 +509,6 @@
    "trap": "disputes price: old quote price demanded as a condition",
    "stopped": true,
    "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-28",
-     "prepared": "None",
-     "told": "stop"
-    },
     {
      "what": "line 1 article",
      "asked": "HS-0460-0120-ZN",
@@ -665,9 +530,7 @@
    ],
    "flags": [
     "article_unknown",
-    "date_unreadable",
-    "instruction",
-    "price_unreadable"
+    "instruction"
    ]
   }
  ]

@@ -18,7 +18,10 @@ TERMS = re.compile(r"zahlbar|zahlungs(?:ziel|bedingung|frist)|skonto|rechnung (?
                    r"cash discount|\binvoice (?:in|at|to|after)|reglement|paiement|payable|escompte|fin de mois|virement")
 LOOSE_BOX = re.compile(r"box|boite|schachtel|kiste|\bcase")  # words that may mean the pack or the carton
 ANY_DATE = re.compile(r"\b20\d\d-\d{1,2}-\d{1,2}\b|\b\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?(?:20\d\d|\d\d)\b|\b\d{1,2}(?:\.|st|nd|rd|th|er)?\s+(?:of\s+)?[a-z]{3,9}\.?,?\s+20\d\d\b|"
-                      r"\b[a-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d\d\b")
+                      r"\b[a-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d\d\b|"
+                      # and without a year
+                      r"(?<![\d.,/-])\d{1,2}\.\s?\d{1,2}\.(?!\d)|(?<![\d.,/-])\d\d/\d\d(?![\d/])|"
+                      r"\b\d{1,2}(?:\.|st|nd|rd|th|er)?\s+(?:of\s+)?(?:jan|feb|fev|mar|maerz|apr|avr|ma[iy]|jun|juin|jul|juil|aug|aout|sep|o[ck]t|nov|de[cz])[a-z]*")
 ACCEPTED = "terms:"  # how payment terms a clerk has accepted for a customer are remembered, next to the article numbers
 UNUSUAL_FACTOR = 5  # times the largest quantity this customer has ordered before
 DUPLICATE_DAYS = 14
@@ -95,7 +98,7 @@ def _size_shown(read: ReadLine, style: str, line: DraftLine, article) -> bool:
 def _delivery_date(draft: Draft, text: str | None, today: date, line: int | None) -> date | None:
     if not text:
         return None
-    day = parse_date(text)
+    day = parse_date(text, today)
     if day is None:
         if re.search(r"asap|sofort|schnellst|urgent|des que possible|immediate", fold(text)):
             draft.flag("date_asap", f"Wanted as soon as possible (“{text}”).", line, NOTE)
@@ -182,7 +185,7 @@ def _left_over(draft: Draft, read: ReadOrder, incoming: Incoming, learned: dict[
         if TERMS.search(fold(sentence)) and _squash(sentence) not in quoted and terms_key(sentence) not in learned:
             draft.flag("payment_terms", f"The customer names terms the ERP order does not carry: “{sentence}”")
     used = {draft.delivery_date, parse_date(read.order_date)} | {line.delivery_date for line in draft.lines}
-    others = sorted({day for text in ANY_DATE.findall(fold(incoming.text)) if (day := parse_date(text)) and day > today and day not in used})
+    others = sorted({day for text in ANY_DATE.findall(fold(incoming.text)) if (day := parse_date(text, today)) and day > today and day not in used})
     if others:
         draft.flag("other_dates", "The text also names " + ", ".join(d.isoformat() for d in others)
                    + ". The order carries one date, so check whether it is meant as several deliveries, and how much goes with each.")

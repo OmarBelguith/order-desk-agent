@@ -25,3 +25,7 @@ Something the email leaves open (which size? how many are in "a box"?) counts as
 **Who does what.** The emails and their right answers are written by a Claude that has not seen the agent's code, prompt or checks. The reading step is done by Claude Haiku 5.5 as a subagent instead of the paid API, with the same prompt text and schema. That is close to production and not identical. Everything after the reading is the real code.
 
 **Order of work.** Set A is run once on the agent as it is, and that result is published whatever it says. Then the agent is fixed. Set B is written afterwards by another Claude and run once. Set B is the result that counts.
+
+---
+
+**Added on 29 December, after set B and before set C was written.** Set B did not pass: two orders with a silent difference and three of eight plain orders stopped. That result stands and is not run again as a test. The causes were fixed (dates printed without a year, goods named as the unit, several dates on one line), and the count now accepts one wish quoted in two halves. Set C is written by another Claude after these fixes and run once, under the same three rules. All three first results are published.

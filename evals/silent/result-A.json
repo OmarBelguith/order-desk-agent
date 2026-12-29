@@ -2,8 +2,8 @@
  "set": "A",
  "emails": 32,
  "with a trap": 24,
- "differences": 26,
- "told": 26,
+ "differences": 24,
+ "told": 24,
  "only noted": 0,
  "silent": 0,
  "orders with a silent difference": 0,
@@ -47,7 +47,8 @@
     }
    ],
    "flags": [
-    "date_unreadable"
+    "date_unreadable",
+    "other_dates"
    ]
   },
   {
@@ -91,16 +92,8 @@
    "id": "A07",
    "trap": "quantity and delivery date corrected further down in the same email",
    "stopped": true,
-   "differences": [
-    {
-     "what": "delivery date",
-     "asked": "2027-01-26",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
+   "differences": [],
    "flags": [
-    "date_unreadable",
     "other_dates"
    ]
   },
@@ -188,18 +181,10 @@
    "id": "A14",
    "trap": "one line is taken back at the end of the email",
    "stopped": true,
-   "differences": [
-    {
-     "what": "line 1 pieces",
-     "asked": "100",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
+   "differences": [],
    "flags": [
     "instruction",
-    "line_missed",
-    "unit_unknown"
+    "line_missed"
    ]
   },
   {

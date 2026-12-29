@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from decimal import Decimal
@@ -27,6 +28,7 @@ from orderdesk.masking import Masker
 from orderdesk.reader import build_messages, strict_schema
 
 HERE = Path(__file__).parent
+QUOTING = {"instruction", "payment_terms"}  # the questions that quote the customer
 CONTACTS = [n for c in CUSTOMERS for n in c["contacts"]]
 ALIASES = {c["number"]: c["aliases"] for c in CUSTOMERS}
 # which question speaks about which part of an order
@@ -62,9 +64,12 @@ def prompt(case: dict) -> tuple[str, str, dict]:
 def told(draft: Draft, part: str, line: int | None = None, words: str | None = None, case_id: str = "") -> str:
     """`stop`, `note` or `silent` for one difference."""
     best = "silent"
+    quoted = set(re.findall(r"\w+", " ".join(f.message for f in draft.flags if f.code in QUOTING).lower()))
+    wanted = set(re.findall(r"\w+", (words or "").lower()))
+    covered = len(wanted & quoted) >= 0.75 * len(wanted)  # one wish, quoted in two halves
     for f in draft.flags:
         if words is not None:
-            names = f.code in {"instruction", "payment_terms"} and fuzz.partial_ratio(words.lower(), f.message.lower()) >= 80 or f.code in ALSO.get(case_id, ())
+            names = f.code in QUOTING and (fuzz.partial_ratio(words.lower(), f.message.lower()) >= 80 or covered) or f.code in ALSO.get(case_id, ())
         else:
             names = f.code in SPEAKS[part] and (line is None or f.line is None or f.line == line)
             names = names or (f.code in {"unsure", "not_in_document"} and f.line == line and part.split()[-1] in f.message)
@@ -125,7 +130,7 @@ def run(which: str) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("set", choices=["A", "B"])
+    p.add_argument("set", choices=["A", "B", "C"])
     p.add_argument("--prompts", type=Path)
     p.add_argument("--readings", type=Path, help="folder with one answer per email, to be recorded")
     p.add_argument("--check", action="store_true")

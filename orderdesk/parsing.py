@@ -74,11 +74,48 @@ def fold(text: str) -> str:
     return text
 
 
-def parse_date(text: str | None) -> date | None:
-    """Read a printed date. Calendar weeks resolve to their Friday, the last working day."""
+_WEEKDAYS = ("montag monday lundi", "dienstag tuesday mardi", "mittwoch wednesday mercredi", "donnerstag thursday jeudi",
+             "freitag friday vendredi", "samstag sonnabend saturday samedi", "sonntag sunday dimanche")
+NEAR = timedelta(days=180)  # a date without a year is the next one to come, unless that is so far off that a past one may be meant
+
+
+def parse_date(text: str | None, today: date | None = None) -> date | None:
+    """Read a printed date. Calendar weeks resolve to their Friday, the last working day.
+
+    With `today`, a date printed without a year is read as the next one to come. A weekday that does not fit the date makes it unreadable.
+    """
     if not text:
         return None
     t = fold(text)
+    day = _full_date(t) or (today and _next_date(t, today)) or None
+    named = {i for i, names in enumerate(_WEEKDAYS) if set(names.split()) & set(re.findall(r"[a-z]+", t))}
+    return None if day and named and day.weekday() not in named else day
+
+
+def _next_date(t: str, today: date) -> date | None:
+    if re.search(r"\b(?:19|20)\d\d\b", t):
+        return None  # a year is there, and the full reading has already refused it
+    if m := re.search(r"\b(?:kw|cw|week|semaine|sem\.?)\s*(\d{1,2})\b", t):
+        days = [_week(year, m[1]) for year in (today.year, today.year + 1)]
+    elif m := re.search(r"(?<![\d.,/-])(\d{1,2})\s?[./]\s?(\d{1,2})(?![\d,/-]|\.\d)", t):
+        days = [_date(year, m[2], m[1]) for year in (today.year, today.year + 1)]
+    elif m := re.search(r"\b(\d{1,2})(?:\.|st|nd|rd|th|er)?\s+(?:of\s+)?([a-z]+)\b", t):
+        days = [_date(year, _MONTH_BY_NAME.get(m[2]), m[1]) for year in (today.year, today.year + 1)]
+    elif m := re.search(r"\b([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b", t):
+        days = [_date(year, _MONTH_BY_NAME.get(m[1]), m[2]) for year in (today.year, today.year + 1)]
+    else:
+        return None
+    return next((day for day in days if day and today <= day <= today + NEAR), None)
+
+
+def _week(year: int, week: str) -> date | None:
+    try:
+        return date.fromisocalendar(year, int(week), 5)
+    except ValueError:
+        return None
+
+
+def _full_date(t: str) -> date | None:
     if m := re.search(r"\b(20\d\d)-(\d{1,2})-(\d{1,2})\b", t):
         return _date(m[1], m[2], m[3])
     if m := re.search(r"\b(?:kw|cw|week|semaine|sem\.?)\s*(\d{1,2})\s*(?:[/.\-]\s*|\s+(?:in\s+)?)(20\d\d)\b", t):
@@ -109,9 +146,12 @@ _UNITS = {
     "pack": "ve pack packs packung packungen paeckchen paket pakete pck pkg pk boite boites box boxes bte btes sachet "
             "sachets paquet paquets",
     "carton": "karton kartons ktn kt krt carton cartons ctn umkarton cs case cases",
-    "hundred": "hundert % %st c",
+    "hundred": "hundert hundred cent % %st c",
     "thousand": "tsd tausend tst mille thousand mil",
 }
+_GOODS = set("schraube schrauben vis screw screws bolt bolts boulon boulons mutter muttern nut nuts ecrou ecrous scheibe scheiben washer washers "
+             "rondelle rondelles disque disques disc discs duebel cheville chevilles plug plugs binder kabelbinder ties collier colliers "
+             "bohrer foret forets drill drills handschuh handschuhe gant gants glove gloves anker anchor anchors".split())
 _UNIT_BY_WORD = {word: unit for unit, words in _UNITS.items() for word in words.split()}
 
 
@@ -126,6 +166,8 @@ def parse_unit(text: str | None) -> str | None:
         return None
     words = re.findall(r"[a-z%][a-z%0-9]*", t)
     units = {_UNIT_BY_WORD[w] for w in words if w in _UNIT_BY_WORD}
+    if not units and words and set(words) <= _GOODS:
+        return "piece"  # "50 discs": the goods themselves are counted
     return units.pop() if len(units) == 1 else None
 
 
