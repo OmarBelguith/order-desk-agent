@@ -88,17 +88,19 @@ Open http://localhost:8800, choose Petra Holm, and send one of the sample orders
 
 `orderdesk/erp/sap.py` talks to S/4HANA through its released OData services: sales orders, order simulation, business partners, products and stock. Each clerk signs in as their own SAP user. SAP works out the price and checks the credit by simulating the order, and the desk writes nothing when SAP would charge something else.
 
-**It has not met a real SAP system yet.** What it was tested against is a stand-in in this repository, `orderdesk/demo/sap.py`:
+**Reading works on SAP's public sandbox. Writing has never run on a real SAP system**, because the sandbox takes no writes, and SAP simulates an order through one.
 
-- Every field, type and link the stand-in knows was compared with the definitions SAP publishes (`scripts/sap_definitions.py`), and it refuses anything else.
-- All 44 test orders give the same result through SAP's interface as through the in-memory ERP (`python -m evals.run --check --erp sap`).
-- How SAP behaves beyond its definitions is the author's understanding: which filters a system allows, when it runs the credit check, and the codes for units and partner functions, which can be changed in `sap.json`.
+- On the sandbox: customers with their delivery addresses, articles, stock and past orders (`scripts/sap_sandbox.py`). Its live definitions also confirm every field, type and link the connector uses, and which ones may be written.
+- On a stand-in in this repository, `orderdesk/demo/sap.py`: prices, the credit check and entering orders. It refuses any field SAP does not define. All 44 test orders give the same result through it as through the in-memory ERP (`python -m evals.run --check --erp sap`).
+- Still an assumption: when a system runs its credit check, and the codes for packs, cartons and the responsible clerk. They can be changed in `sap.json`.
+
+The desk marks its orders in the field for the ship-to party's reference, because SAP lets nobody write its field for external document numbers through this service.
 
 ```bash
 python -m orderdesk.demo.sap &      # the stand-in on port 8900; writes sap.json
 ORDERDESK_ERP=sap uvicorn orderdesk.app:create_app --factory --port 8800
 
-SAP_API_KEY=... python scripts/sap_sandbox.py    # tries SAP's public sandbox with a free key
+SAP_API_KEY=... python scripts/sap_sandbox.py    # reads from SAP's public sandbox with a free key
 ```
 
 ### For other agents: MCP
@@ -119,7 +121,7 @@ scripts/odoo_up.sh && ORDERDESK_TEST_ODOO=http://localhost:8069 pytest tests/tes
 - **A company login.** The demo lets you pick a person without a password. Do not put it online with real data.
 - **A mailbox.** Orders arrive by upload or API. The sender check trusts the address in the email, so the mail server has to verify senders (SPF, DKIM) before a live mailbox is connected.
 - **Order numbers and dates on scans.** Matching sums prove the lines were read correctly. They prove nothing about the order number or the delivery date.
-- **A real SAP system.** The connector is tested against a stand-in only, see above. It handles articles counted in pieces, and its stock figure does not take off what other orders have reserved.
+- **Writing to a real SAP system.** Reading works on SAP's sandbox, writing is tested against a stand-in only, see above. It handles articles counted in pieces, and its stock figure does not take off what other orders have reserved.
 - **Odoo price lists** with formulas or category rules are refused with an error, not guessed.
 - **Changes and cancellations** are recognised and handed to a person.
 

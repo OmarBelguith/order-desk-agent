@@ -2,8 +2,8 @@
 
 This is not SAP. It speaks the OData V2 dialect of the released services as far
 as the connector uses them, and it is strict: a field, filter or link that is
-not listed below is refused. `scripts/sap_definitions.py` compares that list
-with the definitions SAP publishes, so a misspelt field cannot hide here.
+not listed below is refused. `scripts/sap_sandbox.py` compares that list with the
+live definitions of SAP's public sandbox, so a wrong field cannot hide here.
 
     python -m orderdesk.demo.sap     # serves it on port 8900 and writes sap.json for the desk
 """
@@ -46,7 +46,7 @@ _HEADER = ("SalesOrderType SalesOrganization DistributionChannel OrganizationDiv
            "RequestedDeliveryDate:T TransactionCurrency")
 SERVICES = {
     "API_SALES_ORDER_SRV": {
-        "A_SalesOrder": ("SalesOrder", _HEADER + " ExternalDocumentID SenderBusinessSystemName CreatedByUser CreationDate:T TotalNetAmount:D "
+        "A_SalesOrder": ("SalesOrder", _HEADER + " PurchaseOrderByShipToParty CreatedByUser CreationDate:T TotalNetAmount:D "
                          "OverallSDProcessStatus OverallSDDocumentRejectionSts TotalCreditCheckStatus",
                          {"to_Item": "A_SalesOrderItem", "to_Partner": "A_SalesOrderHeaderPartner"}),
         "A_SalesOrderItem": ("SalesOrder SalesOrderItem", _ITEM, {"to_PricingElement": "A_SalesOrderItemPrElement"}),
@@ -88,6 +88,15 @@ SERVICES = {
                                "InventorySpecialStockType InventoryStockType", "MatlWrhsStkQtyInMatlBaseUnit:D", {}),
     },
 }
+# Fields SAP fills in itself and refuses in a new order.
+READ_ONLY = {
+    "A_SalesOrder": {"CreatedByUser", "CreationDate", "TotalNetAmount", "OverallSDProcessStatus", "OverallSDDocumentRejectionSts",
+                     "TotalCreditCheckStatus"},
+    "A_SalesOrderItem": {"SalesOrder", "NetAmount", "TransactionCurrency"},
+    "A_SalesOrderHeaderPartner": {"SalesOrder"},
+    "A_SalesOrderItemSimulation": {"SalesOrder", "NetAmount", "TransactionCurrency"},
+    "A_SalesOrderPartnerSimulation": {"SalesOrder"},
+}
 TYPES = {"": "Edm.String", "D": "Edm.Decimal", "T": "Edm.DateTime", "B": "Edm.Boolean"}
 
 
@@ -104,7 +113,6 @@ class Refused(Exception):
 class SapStandIn:
     def __init__(self, today: date | None = None, page: int = 25):
         self.today, self.page = today or date.today(), page
-        self.next_links = True
         self.sessions: dict[str, str] = {}
         self.tokens: dict[str, str] = {}
         self.discounts: dict[tuple[str, str], Decimal] = {}  # percent, by customer and article
@@ -303,13 +311,15 @@ class SapStandIn:
                 continue
             if name not in known:
                 raise Refused(400, f"Property {name} is invalid")
+            if name in READ_ONLY.get(entity, ()):
+                raise Refused(400, f"Property {name} cannot be set")
             good = _fits(value, known[name])
-            if not good or (name == "PurchaseOrderByCustomer" and len(value) > 35):
+            if not good or (name in ("PurchaseOrderByCustomer", "PurchaseOrderByShipToParty") and len(value) > 35):
                 raise Refused(400, f"Property {name} has an invalid value")
 
     def _list(self, service: str, entity: str, query: dict[str, str], headers) -> dict:
         known = fields(service, entity)
-        extra = set(query) - {"$format", "$inlinecount", "$orderby", "$filter", "$expand", "$skip", "$skiptoken"}
+        extra = set(query) - {"$format", "$inlinecount", "$orderby", "$filter", "$expand", "$select", "$top", "$skip"}
         if extra:
             raise Refused(400, f"Query option {sorted(extra)[0]} is not supported")
         rows = [r for r in self.rows[entity] if _matches(r, known, query.get("$filter", ""))]
@@ -318,15 +328,17 @@ class SapStandIn:
             if f not in known:
                 raise Refused(400, f"Property {f} not found")
         rows.sort(key=lambda r: [r[f].zfill(12) if r[f].isdigit() else r[f] for f in order])
-        start = int(query.get("$skiptoken") or query.get("$skip") or 0)
-        page = rows[start:start + self.page]
+        start = int(query.get("$skip", 0))
+        page = rows[start:start + min(self.page, int(query.get("$top", self.page)))]
         paths = [p.strip().split("/") for p in query.get("$expand", "").split(",") if p.strip()]
         german = not headers.get("accept-language", "").lower().startswith("en")
-        out: dict = {"results": [self._expanded(service, entity, r, paths, german) for r in page]}
+        found = [self._expanded(service, entity, r, paths, german) for r in page]
+        chosen = [f for f in query.get("$select", "").split(",") if f]
+        if set(chosen) - set(known):
+            raise Refused(400, f"Property {chosen} not found")
+        out: dict = {"results": [{k: r[k] for k in chosen} for r in found] if chosen else found}
         if query.get("$inlinecount") == "allpages":
             out["__count"] = str(len(rows))
-        if self.next_links and start + self.page < len(rows):
-            out["__next"] = f"http://s4-internal:50000/sap/opu/odata/sap/{service}/{entity}?$skiptoken={start + self.page}"
         return out
 
     def _expanded(self, service: str, entity: str, row: dict, paths: list[list[str]], german: bool) -> dict:
