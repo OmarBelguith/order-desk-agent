@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 from datetime import date, timedelta
 from decimal import Decimal
@@ -12,7 +13,7 @@ from .base import Credit, ERPDenied, ERPError
 
 
 class MemoryErps:
-    def __init__(self, today: date | None = None):
+    def __init__(self, today: date | None = None, lang: str = "de"):
         self.today = today or date.today()
         self.lock = threading.Lock()
         self.customers = {c["number"]: Customer(**{k: c[k] for k in ("number", "name", "vat", "domains", "clerk", "addresses",
@@ -20,6 +21,8 @@ class MemoryErps:
         self.raw = {c["number"]: c for c in catalog.CUSTOMERS}
         self.articles = {a["sku"]: Article(**{k: a[k] for k in ("sku", "description", "ean", "pack", "carton", "active")})
                          for a in catalog.ARTICLES}
+        for a in self.articles.values():
+            a.description = catalog.described(a.description, lang)
         self.list_price = {a["sku"]: a["list_price"] for a in catalog.ARTICLES}
         self.stock = {a["sku"]: a["stock"] for a in catalog.ARTICLES}
         self.users = {u["login"]: u for u in [*catalog.CLERKS, catalog.READER]}
@@ -29,6 +32,12 @@ class MemoryErps:
                 reference=f"S{len(self.stored) + 1:05d}", customer_number=c["number"], po_number=f"ALT-{c['number']}",
                 created_by=c["clerk"], created_on=self.today - timedelta(days=60),
                 lines=[OrderLine(sku=s, quantity=Decimal(q), unit_price=self._price(c["number"], s)) for s, q in c["usual"].items()]))
+
+    def copy(self) -> MemoryErps:
+        """The same company with its own order book."""
+        twin = copy.copy(self)
+        twin.lock, twin.stored = threading.Lock(), list(self.stored)
+        return twin
 
     def _price(self, customer_number: str, sku: str) -> Decimal:
         return self.raw[customer_number]["agreed"].get(sku, self.list_price[sku])

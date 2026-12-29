@@ -1,0 +1,11 @@
+# The public demo (orderdesk/public.py). Vercel picks this file; any other host that runs containers can use it too:
+#   docker build -f Dockerfile.vercel -t order-desk-demo . && docker run -p 8080:8080 order-desk-demo
+FROM python:3.13-slim
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY orderdesk orderdesk
+RUN pip install --no-cache-dir . && python -m orderdesk.public build /srv/demo && useradd --create-home desk
+USER desk
+ENV ORDERDESK_PUBLIC_DIR=/srv/demo PYTHONUNBUFFERED=1 PORT=8080
+EXPOSE 8080
+CMD ["python", "-m", "orderdesk.public"]

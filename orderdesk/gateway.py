@@ -7,6 +7,7 @@ overshoot the cap together.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -40,6 +41,16 @@ class Reply:
     model: str
     cost_usd: float
     ms: int
+
+
+def fingerprint(*material) -> str:
+    """Names a request by its content, so a recorded answer can only be replayed for the request it belongs to."""
+    def without_pixels(value):  # image bytes depend on library versions
+        if isinstance(value, dict):
+            return {k: "image" if k == "url" else without_pixels(v) for k, v in value.items()}
+        return [without_pixels(v) for v in value] if isinstance(value, list) else value
+
+    return hashlib.sha256(json.dumps(without_pixels(list(material)), sort_keys=True).encode()).hexdigest()[:24]
 
 
 class Budget(Protocol):

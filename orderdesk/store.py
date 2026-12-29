@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import secrets
+import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 import sqlalchemy as sa
@@ -83,14 +85,23 @@ log = sa.Table(
 )
 
 
-def now() -> str:
-    return datetime.now(UTC).isoformat(timespec="milliseconds")
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
 class Store:
-    def __init__(self, url: str = "sqlite:///orderdesk.db", monthly_cap_usd: float = 5.0):
+    def __init__(self, url: str = "sqlite:///orderdesk.db", monthly_cap_usd: float = 5.0,
+                 clock: Callable[[], datetime] = _utc_now, snapshot: bytes | None = None):
+        """`snapshot` starts an in-memory SQLite store from the bytes of an earlier one."""
+        self.clock = clock
         options = {}
-        if url in ("sqlite://", "sqlite:///:memory:"):
+        if snapshot is not None:
+            def connect():
+                connection = sqlite3.connect(":memory:", check_same_thread=False)
+                connection.deserialize(snapshot)
+                return connection
+            url, options = "sqlite://", {"poolclass": sa.pool.StaticPool, "creator": connect}
+        elif url in ("sqlite://", "sqlite:///:memory:"):
             options = {"poolclass": sa.pool.StaticPool, "connect_args": {"check_same_thread": False}}
         self.engine = sa.create_engine(url, **options)
         self.sqlite = self.engine.dialect.name == "sqlite"
@@ -113,6 +124,14 @@ class Store:
                 self.instance = secrets.token_hex(4)
                 c.execute(settings.insert().values(name="instance", value=self.instance))
 
+    def now(self) -> str:
+        return self.clock().isoformat(timespec="milliseconds")
+
+    def dump(self) -> bytes:
+        """The whole SQLite database as bytes, for `snapshot`."""
+        with self.engine.connect() as c:
+            return c.connection.driver_connection.serialize()
+
     # ---------- orders ----------
 
     def add_order(self, name: str, content: bytes, sender: str, subject: str, message_id: str | None) -> tuple[int, bool]:
@@ -123,7 +142,7 @@ class Store:
             existing = c.scalar(sa.select(orders.c.id).where(orders.c.message_key == message_key))
             if existing:
                 return existing, False
-            order_id = c.execute(orders.insert().values(received_at=now(), message_key=message_key, sender=sender, subject=subject,
+            order_id = c.execute(orders.insert().values(received_at=self.now(), message_key=message_key, sender=sender, subject=subject,
                                                         status="received", cost_usd=0.0)).inserted_primary_key[0]
             c.execute(files.insert().values(order_id=order_id, name=name, content=content))
             return order_id, True
@@ -201,13 +220,12 @@ class Store:
         with self.engine.begin() as c:
             self._lock(c, 3)
             c.execute(modes.delete().where(modes.c.customer_number == customer_number))
-            c.execute(modes.insert().values(customer_number=customer_number, mode=mode, since=now(), set_by=by))
+            c.execute(modes.insert().values(customer_number=customer_number, mode=mode, since=self.now(), set_by=by))
 
     # ---------- money ----------
 
-    @staticmethod
-    def _month() -> str:
-        return datetime.now(UTC).strftime("%Y-%m")
+    def _month(self) -> str:
+        return self.clock().strftime("%Y-%m")
 
     def cap(self) -> float:
         with self.engine.connect() as c:
@@ -244,7 +262,7 @@ class Store:
         with self.engine.begin() as c:
             self._lock(c, 6)
             last = c.execute(sa.select(log.c.seq, log.c.hash).order_by(log.c.seq.desc()).limit(1)).first()
-            entry = {"seq": (last[0] if last else 0) + 1, "at": now(), "actor": actor, "acting_for": acting_for, "action": action,
+            entry = {"seq": (last[0] if last else 0) + 1, "at": self.now(), "actor": actor, "acting_for": acting_for, "action": action,
                      "order_id": order_id, "detail": json.loads(json.dumps(detail, default=str)),
                      "previous": last[1] if last else "0" * 64}
             c.execute(log.insert().values(**entry, hash=_hash(entry)))

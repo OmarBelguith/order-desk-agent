@@ -27,7 +27,7 @@ from orderdesk.domain import Draft, ReadOrder, Severity
 from orderdesk.erp.base import Erps
 from orderdesk.erp.memory import MemoryErps
 from orderdesk.erp.sap import SapErps, SapSettings
-from orderdesk.gateway import CapReached, Gateway, Reply
+from orderdesk.gateway import CapReached, Gateway, Reply, fingerprint
 from orderdesk.intake import open_file
 from orderdesk.masking import Masker
 from orderdesk.reader import ReadFailed, read_order
@@ -70,13 +70,7 @@ class Recorder:
         self.model, self.lock, self.case = model, threading.Lock(), threading.local()
 
     def complete(self, messages, schema_name, schema, model=None) -> Reply:
-        def without_pixels(value):  # image bytes depend on library versions; the file's own hash stands in for them
-            if isinstance(value, dict):
-                return {k: "image" if k == "url" else without_pixels(v) for k, v in value.items()}
-            return [without_pixels(v) for v in value] if isinstance(value, list) else value
-
-        material = json.dumps([self.model, without_pixels(messages), schema, self.case.file], sort_keys=True)
-        key = hashlib.sha256(material.encode()).hexdigest()[:24]
+        key = fingerprint(self.model, messages, schema, self.case.file)
         record = self.known.get(key)
         if record is None:
             if self.gateway is None:

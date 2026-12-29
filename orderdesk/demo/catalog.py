@@ -8,6 +8,7 @@ Prices are per piece in EUR. `agreed` prices override the list price for one
 customer. `pack` and `carton` are pieces per pack and per carton.
 """
 
+import re
 from decimal import Decimal as D
 
 COMPANY = {"name": "Kranich Industriebedarf GmbH", "country": "DE", "currency": "EUR"}
@@ -62,6 +63,29 @@ for _row in _ARTICLES.strip().splitlines():
     sku, desc, price, pack, carton, stock, ean, status = (c.strip() for c in _row.split("|"))
     ARTICLES.append({"sku": sku, "description": desc, "list_price": D(price), "pack": int(pack),
                      "carton": int(carton), "stock": D(stock), "ean": ean, "active": status == "active"})
+
+_WORDS = {  # German, English, French
+    "Sechskantschraube": ("Hex bolt", "Vis à tête hexagonale"), "Zylinderschraube Innensechskant": ("Socket head cap screw", "Vis à six pans creux"),
+    "Sechskantmutter": ("Hex nut", "Écrou hexagonal"), "Sicherungsmutter": ("Lock nut", "Écrou frein"),
+    "Unterlegscheibe": ("Flat washer", "Rondelle plate"), "Karosseriescheibe": ("Fender washer", "Rondelle large"),
+    "Holzbauschraube Tellerkopf": ("Timber screw, washer head", "Vis à bois tête disque"), "Nylonduebel": ("Nylon wall plug", "Cheville nylon"),
+    "Bolzenanker": ("Wedge anchor", "Goujon d'ancrage"), "Gewindestange": ("Threaded rod", "Tige filetée"), "Spiralbohrer": ("Twist drill", "Foret"),
+    "Trennscheibe": ("Cutting disc", "Disque à tronçonner"), "Kabelbinder": ("Cable tie", "Collier de câblage"),
+    "Arbeitshandschuh Nitril Gr.": ("Nitrile work glove, size", "Gant de travail nitrile, taille"), "(Paar)": ("(pair)", "(paire)"),
+    "Silikon transparent Kartusche": ("Clear silicone, cartridge", "Silicone transparent, cartouche"),
+    "Schmierspray Mehrzweck Dose": ("Multi-purpose lubricant, spray can", "Lubrifiant multi-usage, aérosol"),
+    "Edelstahl": ("stainless steel", "inox"), "verzinkt": ("zinc plated", "zingué"), "grau": ("grey", "gris"), "schwarz": ("black", "noir"),
+}
+
+
+def described(description: str, lang: str) -> str:
+    """An article's description in English or French, for orders from abroad and for the public demo."""
+    if lang == "de":
+        return description
+    for german, others in _WORDS.items():
+        description = description.replace(german, others[lang == "fr"])
+    return re.sub(r"(\d),(\d)", r"\1.\2", description) if lang == "en" else description
+
 
 CLERKS = [
     {"login": "jonas@kranich.example", "name": "Jonas Reuter", "role": "clerk"},
