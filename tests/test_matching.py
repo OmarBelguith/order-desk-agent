@@ -60,3 +60,15 @@ def test_customer_hints_must_agree():
 def test_addresses(street, postcode, city, code):
     found = match_address(ReadAddress(street=street, postcode=postcode, city=city), CUSTOMERS["10014"])
     assert (found.code if found else None) == code
+
+
+@pytest.mark.parametrize("customer, read, code", [
+    ("30025", {"street": "Forge Road"}, "30025-1"), ("30025", {"name": "Yard B", "street": "Canal Street"}, "30025-2"),
+    ("30025", {"street": "12 Forge Road"}, None), ("30025", {"city": "Sheffield"}, None), ("30012", {"street": "Mill Lane"}, "30012-1"),
+    ("10033", {"name": "Lager Heide"}, "10033-2"), ("10058", {"name": "Baustelle Halle", "street": "Messeplatz 1"}, "10058-2"),
+    ("20011", {"name": "Atelier Sud de Mulhouse", "city": "Mulhouse"}, "20011-2"), ("10014", {"name": "Werk 3", "city": "Hamburg"}, None),
+    ("10014", {"name": "Windhof Metallbau GmbH"}, "10014-1"),
+])
+def test_part_of_an_address_is_enough_when_it_fits_one(customer, read, code):
+    found = match_address(ReadAddress(**read), CUSTOMERS[customer])
+    assert (found and found.code) == code

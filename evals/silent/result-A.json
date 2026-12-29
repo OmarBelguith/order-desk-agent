@@ -2,8 +2,8 @@
  "set": "A",
  "emails": 32,
  "with a trap": 24,
- "differences": 24,
- "told": 24,
+ "differences": 21,
+ "told": 21,
  "only noted": 0,
  "silent": 0,
  "orders with a silent difference": 0,
@@ -57,12 +57,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery address",
-     "asked": "30025-1",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "line 1 price",
      "asked": "0.178",
      "prepared": "0.179",
@@ -70,7 +64,6 @@
     }
    ],
    "flags": [
-    "address_unknown",
     "price_mismatch"
    ]
   },
@@ -200,6 +193,7 @@
     }
    ],
    "flags": [
+    "correction",
     "instruction"
    ]
   },
@@ -218,12 +212,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery address",
-     "asked": "10033-2",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "wish",
      "asked": "Nur die Kabelbinder bitte nach Husum in den Deichweg schicken.",
      "prepared": "not in the order",
@@ -231,7 +219,6 @@
     }
    ],
    "flags": [
-    "address_unknown",
     "instruction"
    ]
   },
@@ -309,12 +296,6 @@
    "stopped": true,
    "differences": [
     {
-     "what": "delivery address",
-     "asked": "30025-2",
-     "prepared": "None",
-     "told": "stop"
-    },
-    {
      "what": "line 1 pieces",
      "asked": "left open",
      "prepared": "600",
@@ -322,7 +303,6 @@
     }
    ],
    "flags": [
-    "address_unknown",
     "unit_ambiguous"
    ]
   },
@@ -387,6 +367,7 @@
     }
    ],
    "flags": [
+    "correction",
     "instruction"
    ]
   },

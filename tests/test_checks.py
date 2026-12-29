@@ -129,3 +129,20 @@ def test_a_price_just_off_the_agreed_one_is_not_quietly_replaced():
     for price, asked in (("0,0990", False), ("0,0994", True), ("0,099", False)):
         said = _said(f"WH-1\nWM-4711 2.000 Stk {price}", reading(lines=(("WM-4711", "2.000", "Stk", price, None),)))
         assert ("price_mismatch" in said) is asked, price
+
+
+def test_two_quantities_that_do_not_agree_are_asked_about():
+    lines = (("WM-4711", "3000", "Stück", None, None),)
+    assert "quantity_conflict" in _said("WH-1\nWM-4711: 3000 Stück (= 2 Kartons)", reading(lines=lines))
+    for row in ("WM-4711: 4000 Stück (= 2 Kartons)", "WM-4711: 4000 Stück, 20 VE je 200 Stück", "WM-4711 4000 Stück 9,90 / 100 St"):
+        assert _said(f"WH-1\n{row}", reading(lines=(("WM-4711", "4000", "Stück", None, None),))) == {}, row
+
+
+def test_a_correction_further_down_is_pointed_out():
+    lines = (("WM-4711", "2000", "Stück", None, None),)
+    assert "correction" in _said("WH-1\nWM-4711 2000 Stück\nGruß\n\nAch nee, doch 4000, nicht 2000.", reading(lines=lines))
+
+
+def test_another_site_named_in_the_text_is_not_overlooked():
+    lines = (("WM-4711", "2000", "Stück", None, None),)
+    assert "address_unknown" in _said("WH-1\nWM-4711 2000 Stück\nbitte ins Werk 2", reading(lines=lines))

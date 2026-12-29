@@ -183,9 +183,11 @@
   {
    "id": "B12",
    "trap": "quantity corrected further down in the same email",
-   "stopped": false,
+   "stopped": true,
    "differences": [],
-   "flags": []
+   "flags": [
+    "correction"
+   ]
   },
   {
    "id": "B13",
@@ -240,6 +242,7 @@
    "stopped": true,
    "differences": [],
    "flags": [
+    "correction",
     "instruction"
    ]
   },
@@ -356,6 +359,7 @@
     }
    ],
    "flags": [
+    "address_unknown",
     "instruction",
     "other_dates"
    ]

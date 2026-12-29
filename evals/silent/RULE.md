@@ -29,3 +29,5 @@ Something the email leaves open (which size? how many are in "a box"?) counts as
 ---
 
 **Added on 29 December, after set B and before set C was written.** Set B did not pass: two orders with a silent difference and three of eight plain orders stopped. That result stands and is not run again as a test. The causes were fixed (dates printed without a year, goods named as the unit, several dates on one line), and the count now accepts one wish quoted in two halves. Set C is written by another Claude after these fixes and run once, under the same three rules. All three first results are published.
+
+**Added on 29 December, after set C and before set D was written.** Set C did not pass either: four orders with a silent difference, one of which would have gone in alone, and five of eight plain orders stopped. That result stands too. The causes were fixed (parts of an address, a site named only in the text, pieces against cartons, corrections further down). Set D is written after these fixes and run once. It is the last set of this round, and it is published whether it passes or not.

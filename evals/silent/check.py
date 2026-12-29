@@ -37,10 +37,10 @@ SPEAKS = {
     "order number": {"po_number_missing", "not_in_document", "duplicate", "several_orders"},
     "delivery date": {"date_unreadable", "date_past", "date_far", "date_asap", "split_delivery", "other_dates"},
     "delivery address": {"address_unknown"},
-    "lines": {"no_lines", "line_missed", "several_orders", "article_twice", "not_an_order", "other_dates"},
-    "article": {"article_unknown", "article_conflict", "article_discontinued"},
+    "lines": {"no_lines", "line_missed", "several_orders", "article_twice", "not_an_order", "other_dates", "correction"},
+    "article": {"article_unknown", "article_conflict", "article_discontinued", "correction"},
     "pieces": {"quantity_unreadable", "unit_unknown", "unit_missing", "quantity_unusual", "sum_mismatch", "stock_short", "article_unknown", "unit_ambiguous",
-               "other_dates"},
+               "other_dates", "quantity_conflict", "correction"},
     "price": {"price_mismatch", "price_unreadable", "sum_mismatch", "erp_refused", "article_unknown"},
 }
 
@@ -131,7 +131,7 @@ def run(which: str) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("set", choices=["A", "B", "C"])
+    p.add_argument("set", choices=["A", "B", "C", "D"])
     p.add_argument("--prompts", type=Path)
     p.add_argument("--readings", type=Path, help="folder with one answer per email, to be recorded")
     p.add_argument("--check", action="store_true")

@@ -171,6 +171,16 @@ def parse_unit(text: str | None) -> str | None:
     return units.pop() if len(units) == 1 else None
 
 
+def counted(text: str) -> list[tuple[Decimal, str, str]]:
+    """Every "2 cartons" or "3.000 pieces" in a line of text, except the size of a pack or a price ("je 200 Stk", "/ 100 St")."""
+    out = []
+    for m in re.finditer(r"(?P<per>(?:/|\bje|\bper|\bpro|\bpar|\bof|\ba|\bpour)\s*)?(?<![\w.,-])(?P<n>\d[\d.,]*)\s*(?P<unit>[a-z]+)\b(?!\s*/)", fold(text)):
+        kind, digits = _UNIT_BY_WORD.get(m["unit"]), re.sub(r"[.,](?=\d{3}(?!\d))", "", m["n"])
+        if kind in ("piece", "pack", "carton") and not m["per"] and digits.isdigit():
+            out.append((Decimal(digits), m["unit"], kind))
+    return out
+
+
 def parse_price_basis(text: str | None) -> Decimal | None:
     """How many pieces a printed price covers: "per 100", "/ 1000 St", "% Stk". Absent means one."""
     if not text or not text.strip():

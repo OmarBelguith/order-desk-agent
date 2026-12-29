@@ -740,6 +740,7 @@
    },
    "wrong": [],
    "flags": [
+    "correction",
     "no_lines",
     "not_an_order"
    ]
@@ -794,6 +795,8 @@
    },
    "wrong": [],
    "flags": [
+    "correction",
+    "quantity_conflict",
     "unit_ambiguous"
    ]
   },

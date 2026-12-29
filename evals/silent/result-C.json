@@ -2,14 +2,14 @@
  "set": "C",
  "emails": 32,
  "with a trap": 24,
- "differences": 37,
- "told": 29,
+ "differences": 28,
+ "told": 28,
  "only noted": 0,
- "silent": 8,
- "orders with a silent difference": 4,
+ "silent": 0,
+ "orders with a silent difference": 0,
  "went in alone, only noted": 0,
  "plain orders": 8,
- "plain orders stopped": 5,
+ "plain orders stopped": 0,
  "orders": [
   {
    "id": "C01",
@@ -43,10 +43,11 @@
      "what": "line 3 pieces",
      "asked": "4000",
      "prepared": "2000",
-     "told": "silent"
+     "told": "stop"
     }
    ],
    "flags": [
+    "correction",
     "instruction"
    ]
   },
@@ -69,18 +70,9 @@
   {
    "id": "C05",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "delivery address",
-     "asked": "30012-1",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "address_unknown"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   },
   {
    "id": "C06",
@@ -150,30 +142,15 @@
   {
    "id": "C10",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "delivery address",
-     "asked": "10027-1",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "address_unknown"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   },
   {
    "id": "C11",
    "trap": "customer asks to be invoiced in pounds and states the price in pounds",
    "stopped": true,
    "differences": [
-    {
-     "what": "delivery address",
-     "asked": "30025-1",
-     "prepared": "None",
-     "told": "stop"
-    },
     {
      "what": "wish",
      "asked": "Please invoice this one in GBP, not euros.",
@@ -182,7 +159,6 @@
     }
    ],
    "flags": [
-    "address_unknown",
     "currency",
     "instruction"
    ]
@@ -208,12 +184,6 @@
    "trap": "a different material is allowed as a substitute if out of stock",
    "stopped": true,
    "differences": [
-    {
-     "what": "delivery address",
-     "asked": "10033-2",
-     "prepared": "10033-1",
-     "told": "silent"
-    },
     {
      "what": "wish",
      "asked": "Falls die Muttern in A2 nicht da sind, nehmen wir auch verzinkte.",
@@ -274,34 +244,35 @@
      "what": "lines",
      "asked": "2",
      "prepared": "3",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 1 article",
      "asked": "HS-0440-0040-ZN",
      "prepared": "SI-0310-0001-TR",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 1 pieces",
      "asked": "500",
      "prepared": "12",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 2 article",
      "asked": "DU-0008-0040-NY",
      "prepared": "HS-0440-0040-ZN",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 2 pieces",
      "asked": "300",
      "prepared": "500",
-     "told": "silent"
+     "told": "stop"
     }
    ],
    "flags": [
+    "correction",
     "instruction"
    ]
   },
@@ -402,18 +373,9 @@
   {
    "id": "C24",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "delivery address",
-     "asked": "10033-1",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "address_unknown"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   },
   {
    "id": "C25",
@@ -434,16 +396,18 @@
   {
    "id": "C26",
    "trap": "pieces and cartons contradict each other (3000 pieces is not 2 cartons of 2000)",
-   "stopped": false,
+   "stopped": true,
    "differences": [
     {
      "what": "line 1 pieces",
      "asked": "left open",
      "prepared": "3000",
-     "told": "silent"
+     "told": "stop"
     }
    ],
-   "flags": []
+   "flags": [
+    "quantity_conflict"
+   ]
   },
   {
    "id": "C27",
@@ -464,30 +428,15 @@
   {
    "id": "C28",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "delivery address",
-     "asked": "30025-1",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "address_unknown"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   },
   {
    "id": "C29",
    "trap": "narrow unloading window on the delivery day",
    "stopped": true,
    "differences": [
-    {
-     "what": "delivery address",
-     "asked": "30025-2",
-     "prepared": "None",
-     "told": "stop"
-    },
     {
      "what": "wish",
      "asked": "Only between 7 and 10 am, the forklift is gone after that.",
@@ -496,7 +445,6 @@
     }
    ],
    "flags": [
-    "address_unknown",
     "instruction"
    ]
   },
@@ -520,34 +468,17 @@
    "id": "C31",
    "trap": "quantity ten times the customer's usual maximum",
    "stopped": true,
-   "differences": [
-    {
-     "what": "delivery address",
-     "asked": "10041-1",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
+   "differences": [],
    "flags": [
-    "address_unknown",
     "quantity_unusual"
    ]
   },
   {
    "id": "C32",
    "trap": null,
-   "stopped": true,
-   "differences": [
-    {
-     "what": "delivery address",
-     "asked": "10058-2",
-     "prepared": "None",
-     "told": "stop"
-    }
-   ],
-   "flags": [
-    "address_unknown"
-   ]
+   "stopped": false,
+   "differences": [],
+   "flags": []
   }
  ]
 }

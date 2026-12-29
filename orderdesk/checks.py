@@ -10,12 +10,15 @@ from decimal import Decimal
 from .domain import Draft, DraftLine, OrderLine, ReadLine, ReadOrder, Severity, StoredOrder
 from .erp.base import ERP, Credit, ERPDenied, ERPError, ERPUnavailable
 from .intake import Incoming
-from .matching import key, match_address, match_article, match_customer
-from .parsing import fold, parse_date, parse_number, parse_price_basis, parse_unit
+from .matching import key, match_address, match_article, match_customer, names_site
+from .parsing import counted, fold, parse_date, parse_number, parse_price_basis, parse_unit
 
 PRICE_TOLERANCE = Decimal("0.005")  # half a percent, and only where the printed price is the agreed one with fewer digits
 TERMS = re.compile(r"zahlbar|zahlungs(?:ziel|bedingung|frist)|skonto|rechnung (?:erst|bitte)|vorkasse|payment|payable|\bnet \d+|\d+ days|"
                    r"cash discount|\binvoice (?:in|at|to|after)|reglement|paiement|payable|escompte|fin de mois|virement")
+CORRECTS = re.compile(r"\bdoch (?:nicht|nur|lieber|\d)|\bstatt \d|\bnicht \d|korrektur|korrigier|stornier|\bstreich|"
+                      r"\binstead\b|\bnot \d|make that|scratch that|(?:should|needs? to|must) be \d|\bcancel|"
+                      r"finalement|\bannul|au lieu|plutot|\bpas \d|corrig")
 LOOSE_BOX = re.compile(r"box|boite|schachtel|kiste|\bcase")  # words that may mean the pack or the carton
 ANY_DATE = re.compile(r"\b20\d\d-\d{1,2}-\d{1,2}\b|\b\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?(?:20\d\d|\d\d)\b|\b\d{1,2}(?:\.|st|nd|rd|th|er)?\s+(?:of\s+)?[a-z]{3,9}\.?,?\s+20\d\d\b|"
                       r"\b[a-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d\d\b|"
@@ -61,6 +64,9 @@ def build_draft(read: ReadOrder, incoming: Incoming, erp: ERP, aliases: dict[str
             draft.flag("address_unknown", "The delivery address is not on file for this customer.")
         else:
             draft.address_code = address.code
+            others = [a for a in customer.addresses if a.code != address.code and names_site(incoming.text, a, address)]
+            if others and not _states(read.delivery_address):  # nothing was read, so the usual address is only an assumption
+                draft.flag("address_unknown", f"The text names {others[0].name}, {others[0].city}. The order goes to {address.city} unless you change it.")
 
     # order header
     draft.po_number = (read.po_number or "").strip() or None
@@ -81,7 +87,7 @@ def build_draft(read: ReadOrder, incoming: Incoming, erp: ERP, aliases: dict[str
     for i, line in enumerate(read.lines):
         draft.lines.append(_line(draft, i, line, read.decimal_style, articles, known, today))
     _evidence(draft, read, incoming, articles, known)
-    _left_over(draft, read, incoming, learned, today)
+    _left_over(draft, read, incoming, articles, learned, today)
     if draft.customer_number:
         _against_erp(draft, erp, waiting or [], today, origin)
     return draft
@@ -177,13 +183,42 @@ def terms_key(text: str) -> str:
     return ACCEPTED + key(text)
 
 
-def _left_over(draft: Draft, read: ReadOrder, incoming: Incoming, learned: dict[str, str], today: date) -> None:
+def _states(address) -> bool:
+    return bool(address and (address.name or address.street or address.postcode or address.city))
+
+
+def _counted_twice(draft: Draft, text: str, articles) -> None:
+    """ "3000 pieces (= 2 cartons)" where two cartons hold 4000: the customer gave two quantities, and only one can be entered."""
+    by_sku = {a.sku: a for a in articles}
+    codes = [{key(c) for c in (line.source.customer_article, line.source.supplier_article) if c} for line in draft.lines]
+    for row in text.splitlines():
+        here = [i for i, own in enumerate(codes) if any(c in key(row) for c in own)]
+        if len(here) != 1 or not (a := by_sku.get(draft.lines[here[0]].sku)) or draft.lines[here[0]].quantity is None:
+            continue
+        wanted, unit = draft.lines[here[0]].quantity, parse_unit(draft.lines[here[0]].source.unit)
+        pairs = counted(row)
+        for number, word, kind in pairs:
+            if kind == "piece":
+                basis = draft.lines[here[0]].source.price_basis  # "17.90 100 pcs" in a table is a price
+                fits = unit not in ("pack", "carton") or number in (wanted, a.pack, a.carton) or number == parse_price_basis(basis)
+            else:
+                sizes = {a.pack, a.carton} if LOOSE_BOX.search(fold(word)) else {a.pack if kind == "pack" else a.carton}
+                fits = wanted in {number * size for size in sizes | {n for n, _, k in pairs if k == "piece" and n != wanted}}
+            if not fits:
+                draft.flag("quantity_conflict", f"The customer also writes “{number:f} {word}”. A pack holds {a.pack}, a carton {a.carton}, "
+                           f"so that is not {wanted:f} pieces.", here[0])
+
+
+def _left_over(draft: Draft, read: ReadOrder, incoming: Incoming, articles, learned: dict[str, str], today: date) -> None:
     """What the text says and the prepared order does not carry. Looked for in code, whatever the model made of it."""
     quoted = " ".join(_squash(x) for x in read.special_instructions)
     for sentence in re.split(r"\n|(?<=[.!?;])\s+(?=\D)|,\s", incoming.text):
         sentence = sentence.strip()
         if TERMS.search(fold(sentence)) and _squash(sentence) not in quoted and terms_key(sentence) not in learned:
             draft.flag("payment_terms", f"The customer names terms the ERP order does not carry: “{sentence}”")
+        elif CORRECTS.search(fold(sentence)):
+            draft.flag("correction", f"The customer seems to correct the order further on: “{sentence}” Check the lines and quantities against it.")
+    _counted_twice(draft, incoming.text, articles)
     used = {draft.delivery_date, parse_date(read.order_date)} | {line.delivery_date for line in draft.lines}
     others = sorted({day for text in ANY_DATE.findall(fold(incoming.text)) if (day := parse_date(text, today)) and day > today and day not in used})
     if others:
