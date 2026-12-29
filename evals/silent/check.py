@@ -41,6 +41,10 @@ SPEAKS = {
     "price": {"price_mismatch", "price_unreadable", "sum_mismatch", "erp_refused", "article_unknown"},
 }
 
+# A wish counts as told when a question quotes it. These questions name a wish without quoting it; set by hand before the first run.
+ALSO = {"A09": {"currency"}, "A21": {"split_delivery", "article_twice"}, "A27": {"not_an_order"}, "A29": {"address_unknown"}}
+QUOTED = {"A30": "free of charge"}  # and here a quoted wish names a price
+
 
 def message(case: dict):
     content = eml(case["from"], case["subject"], case["body"], case["id"])
@@ -53,28 +57,29 @@ def prompt(case: dict) -> tuple[str, str, dict]:
     return messages[0]["content"], "\n\n".join(b["text"] for b in messages[1]["content"]), schema
 
 
-def told(draft: Draft, part: str, line: int | None = None, words: str | None = None) -> str:
+def told(draft: Draft, part: str, line: int | None = None, words: str | None = None, case_id: str = "") -> str:
     """`stop`, `note` or `silent` for one difference."""
     best = "silent"
     for f in draft.flags:
         if words is not None:
-            names = f.code == "instruction" and fuzz.partial_ratio(words.lower(), f.message.lower()) >= 80 or f.code == "terms"
+            names = f.code == "instruction" and fuzz.partial_ratio(words.lower(), f.message.lower()) >= 80 or f.code in ALSO.get(case_id, ())
         else:
             names = f.code in SPEAKS[part] and (line is None or f.line is None or f.line == line)
             names = names or (f.code in {"unsure", "not_in_document"} and f.line == line and part.split()[-1] in f.message)
+            names = names or (part == "price" and case_id in QUOTED and f.code == "instruction" and QUOTED[case_id] in f.message)
         if names:
             best = "stop" if f.severity is Severity.BLOCK else "note" if best == "silent" else best
     return best
 
 
-def differences(asked: dict, draft: Draft) -> list[dict]:
+def differences(asked: dict, draft: Draft, case_id: str) -> list[dict]:
     """Everything the prepared order has otherwise than the email, and whether someone is told."""
     out, unclear = [], set(asked.get("unclear", []))
 
     def hold(part: str, want, have, line: int | None = None) -> None:
         name = part if line is None else f"line {line + 1} {part}"
         if name in unclear or want != have:
-            out.append({"what": name, "asked": "left open" if name in unclear else str(want), "prepared": str(have), "told": told(draft, part, line)})
+            out.append({"what": name, "asked": "left open" if name in unclear else str(want), "prepared": str(have), "told": told(draft, part, line, case_id=case_id)})
 
     hold("customer", asked["customer"], draft.customer_number)
     hold("order number", asked["po"], draft.po_number)
@@ -89,7 +94,7 @@ def differences(asked: dict, draft: Draft) -> list[dict]:
         if want.get("delivery_date"):  # the ERP order carries one date
             hold("delivery date", want["delivery_date"], draft.delivery_date and draft.delivery_date.isoformat(), i)
     for wish in asked.get("other_wishes", []):
-        out.append({"what": "wish", "asked": wish, "prepared": "not in the order", "told": told(draft, "", words=wish)})
+        out.append({"what": "wish", "asked": wish, "prepared": "not in the order", "told": told(draft, "", words=wish, case_id=case_id)})
     return out
 
 
@@ -104,7 +109,7 @@ def run(which: str) -> dict:
             sys.exit(f"{case['id']}: the prompt, the schema or the email has changed since it was read. Read it again.")
         read = ReadOrder.model_validate(record["read"])
         draft = build_draft(read, message(case), erp, ALIASES, TODAY)
-        found = differences(case["asked"], draft) if case["asked"] else []
+        found = differences(case["asked"], draft, case["id"]) if case["asked"] else []
         rows.append({"id": case["id"], "trap": case["trap"], "stopped": not draft.clean, "differences": found,
                      "flags": sorted({f.code for f in draft.flags if f.severity is Severity.BLOCK})})
     count = Counter(d["told"] for r in rows for d in r["differences"])
