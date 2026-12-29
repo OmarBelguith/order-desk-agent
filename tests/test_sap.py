@@ -71,9 +71,7 @@ def order(**more) -> SalesOrder:
         OrderLine(sku="SB-0125-0840-ZN", quantity=D(1), unit_price=D("0.0105"))]} | more)
 
 
-@pytest.mark.parametrize("links", [True, False])
-def test_sap_and_the_memory_erp_tell_the_same_story(sap, stand_in, links):
-    stand_in.next_links = links  # without links to the next page, only the count tells that a list goes on
+def test_sap_and_the_memory_erp_tell_the_same_story(sap):
     a, b = sap.as_user(READER), MemoryErps().as_user(READER)
     assert sorted(a.articles(), key=lambda x: x.sku) == sorted(b.articles(), key=lambda x: x.sku)
     theirs = {c.number: c for c in a.customers()}
@@ -137,7 +135,7 @@ def test_an_expired_token_is_renewed_once(sap, stand_in, wire):
 
 def test_a_quote_in_an_order_mark_stays_text(sap):
     sap.as_user(JONAS).create_order(order(), "x")
-    assert sap.as_user(READER).find_by_origin("' or ExternalDocumentID ne '") is None
+    assert sap.as_user(READER).find_by_origin("' or SalesOrder ne '") is None
 
 
 def test_packs_entered_by_a_clerk_are_counted_in_pieces(sap, stand_in):

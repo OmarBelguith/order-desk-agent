@@ -13,7 +13,6 @@ import time
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
-from urllib.parse import parse_qsl, urlsplit
 
 import httpx
 from pydantic import BaseModel, ConfigDict
@@ -22,7 +21,9 @@ from ..domain import Address, Article, Customer, OrderLine, SalesOrder, StoredOr
 from .base import Credit, ERPDenied, ERPError, ERPUnavailable
 
 MASTER_DATA_SECONDS = 60
-SYSTEM = "ORDERDESK"  # goes with the origin mark, so another system's document numbers cannot be mistaken for ours
+PAGE = 200
+# Carries the origin mark. SAP has fields for another system's document number, but lets nobody write them through this service.
+MARK = "PurchaseOrderByShipToParty"
 NUMBER_FIRST = {"FR", "GB", "IE", "LU", "US"}  # "8 Canal Street" and not "Canal Street 8"
 
 ORDERS = "API_SALES_ORDER_SRV"
@@ -115,24 +116,20 @@ class SapERP:
         raise ERPError(f"SAP refused: {message or f'HTTP {r.status_code}'}")
 
     def _all(self, service: str, entity: str, by: str, **options: str) -> list[dict]:
-        """Every record. SAP hands out long lists in pages, and a page must never pass for the whole list."""
-        first = {"$format": "json", "$inlinecount": "allpages", "$orderby": by} | {f"${k}": v for k, v in options.items()}
+        """Every record, asked for in pages. One answer with thousands of partners is too much for SAP's gateway, and a page must never pass for the list."""
+        fixed = {"$format": "json", "$inlinecount": "allpages", "$orderby": by, "$top": str(PAGE)} | {f"${k}": v for k, v in options.items()}
         rows: list[dict] = []
-        params = first
         while True:
-            d = self._answer(self._send("GET", service, entity, params=params))
-            page = d["results"] if isinstance(d, dict) else d
+            d = self._answer(self._send("GET", service, entity, params=fixed | ({"$skip": str(len(rows))} if rows else {})))
+            try:
+                page, total = d["results"], int(d["__count"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ERPUnavailable("SAP did not say how long a list is.") from exc
             rows += page
-            total = int(d["__count"]) if isinstance(d, dict) and d.get("__count") else None
-            following = d.get("__next") if isinstance(d, dict) else None
-            if not following and (total is None or len(rows) >= total):
+            if len(rows) >= total:
                 return rows
             if not page:
                 raise ERPUnavailable("SAP sent only part of a list.")
-            # only the position is taken from the link, which can name a host behind the gateway
-            params = first | {k: v for k, v in parse_qsl(urlsplit(following or "").query) if k in ("$skiptoken", "$skip")}
-            if params == first:
-                params = first | {"$skip": str(len(rows))}
 
     def _post(self, service: str, entity: str, body: dict) -> dict:
         """SAP takes a write only with a token it handed out before in the same session."""
@@ -173,10 +170,12 @@ class SapERP:
         area = self._sales_area()
         deleted = {r["Customer"] for r in self._all(PARTNERS, "A_CustomerSalesArea", "Customer", filter=area) if r["DeletionIndicator"]}
         roles = self._all(PARTNERS, "A_CustSalesPartnerFunc", "Customer,PartnerFunction,PartnerCounter", filter=area)
-        partners = self._all(PARTNERS, "A_BusinessPartner", "BusinessPartner", expand="to_BusinessPartnerAddress/to_EmailAddress")
+        partners = self._all(PARTNERS, "A_BusinessPartner", "BusinessPartner", filter="Customer ne ''", expand="to_BusinessPartnerAddress/to_EmailAddress")
+        persons = self._all(PARTNERS, "A_BusinessPartner", "BusinessPartner", filter="BusinessPartnerCategory eq '1'",
+                            select="BusinessPartner,FirstName,LastName")
         contacts = self._all(PARTNERS, "A_BusinessPartnerContact", "RelationshipNumber", expand="to_ContactAddress/to_EmailAddress")
         vat = {r["Customer"]: r["VATRegistration"] for r in self._all(PARTNERS, "A_Customer", "Customer")}
-        by_number = {p["BusinessPartner"]: p for p in partners}
+        by_number = {p["BusinessPartner"]: p for p in persons}
         by_customer = {p["Customer"]: p for p in partners if p["Customer"]}
         clerks = {u.personnel: login for login, u in self._s.users.items() if u.personnel}
         out = []
@@ -283,7 +282,7 @@ class SapERP:
         return self._orders(f"SoldToParty eq {_text(customer_number)} and CreationDate ge datetime'{since.isoformat()}T00:00:00'")
 
     def find_by_origin(self, origin: str) -> StoredOrder | None:
-        found = self._orders(f"ExternalDocumentID eq {_text(origin)} and SenderBusinessSystemName eq '{SYSTEM}'")
+        found = self._orders(f"{MARK} eq {_text(origin)}")
         return found[0] if found else None
 
     def _orders(self, where: str) -> list[StoredOrder]:
@@ -303,7 +302,7 @@ class SapERP:
                     quantity=_exact(Decimal(x["RequestedQuantity"]) * units.get(unit, Decimal(1))), unit_price=self._per_piece(x)))
             out.append(StoredOrder(
                 reference=r["SalesOrder"], customer_number=r["SoldToParty"], po_number=r["PurchaseOrderByCustomer"] or None,
-                origin=r["ExternalDocumentID"] or None if r["SenderBusinessSystemName"] == SYSTEM else None,
+                origin=r[MARK] or None,
                 created_by=self._logins.get(r["CreatedByUser"], r["CreatedByUser"]) or None, created_on=_day(r["CreationDate"]),
                 delivery_date=_day(r["RequestedDeliveryDate"]), lines=lines,
                 address_code=next((p["Customer"] for p in _many(r, "to_Partner") if p["PartnerFunction"] == "SH"), None)))
@@ -319,12 +318,12 @@ class SapERP:
             raise ERPError("The delivery address does not exist in SAP.")
         if len(order.po_number or "") > 35:
             raise ERPError("SAP keeps at most 35 characters of an order number.")
-        if len(origin) > 40:
+        if len(origin) > 35:
             raise ERPError("The origin mark is too long for SAP.")
         for line, price in zip(order.lines, self._simulate(order)):
             if price != line.unit_price:
                 raise ERPError(f"SAP charges {price:f} for {line.sku}, not {line.unit_price:f}. Nothing was entered. Change the price in SAP first.")
-        saved = self._post(ORDERS, "A_SalesOrder", self._body(order) | {"ExternalDocumentID": origin, "SenderBusinessSystemName": SYSTEM})
+        saved = self._post(ORDERS, "A_SalesOrder", self._body(order) | {MARK: origin})
         return saved["SalesOrder"]
 
     def _body(self, order: SalesOrder) -> dict:
