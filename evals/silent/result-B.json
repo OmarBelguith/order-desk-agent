@@ -86,7 +86,8 @@
     }
    ],
    "flags": [
-    "instruction"
+    "instruction",
+    "split_delivery"
    ]
   },
   {

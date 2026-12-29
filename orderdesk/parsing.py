@@ -11,13 +11,14 @@ from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
 _NUMBER = re.compile(r"\d[\d.,'\u00a0\u202f ]*")
+_MINUS = re.compile(r"(?:^|\s)[-\u2212\u2013]\s?\d|\d[-\u2212\u2013]\s*$")  # "-200", and "200-" as SAP prints it. "10,-" is a price without cents
 
 
 def parse_number(text: str | None, style: str = "unknown") -> Decimal | None:
     """Read a printed number. Returns None when it can be read in two ways.
 
     "1.000" is one thousand in a German document and one in an English one, so
-    without a known style it is ambiguous. "1.234,50" is not.
+    without a known style it is ambiguous. "1.234,50" is not. A minus stays: a return must not become an order.
     """
     if text is None:
         return None
@@ -52,7 +53,8 @@ def parse_number(text: str | None, style: str = "unknown") -> Decimal | None:
         if not re.fullmatch(rf"\d{{1,3}}(?:{re.escape(group)}\d{{3}})+", whole):
             return None
     try:
-        return Decimal(raw.replace(group, "").replace(decimal, "."))
+        number = Decimal(raw.replace(group, "").replace(decimal, "."))
+        return -number if _MINUS.search(text) else number
     except InvalidOperation:
         return None
 

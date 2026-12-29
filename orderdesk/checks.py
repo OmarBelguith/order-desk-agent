@@ -86,6 +86,10 @@ def build_draft(read: ReadOrder, incoming: Incoming, erp: ERP, aliases: dict[str
     known = {code: sku for code, sku in learned.items() if not code.startswith(ACCEPTED)}
     for i, line in enumerate(read.lines):
         draft.lines.append(_line(draft, i, line, read.decimal_style, articles, known, today))
+    dated = [i for i, line in enumerate(draft.lines) if line.delivery_date]
+    if dated and len(dated) < len(draft.lines) and not read.delivery_date:
+        draft.flag("split_delivery", f"Only {len(dated)} of {len(draft.lines)} lines give a delivery date. "
+                   f"The order carries one date, {draft.delivery_date.isoformat()}, for all of them.", dated[0])
     _evidence(draft, read, incoming, articles, known)
     _left_over(draft, read, incoming, articles, learned, today)
     if draft.customer_number:
@@ -133,7 +137,9 @@ def _line(draft: Draft, i: int, read: ReadLine, style: str, articles, aliases: d
 
     quantity = parse_number(read.quantity, style)
     unit = parse_unit(read.unit)
-    if quantity is None or quantity <= 0:
+    if quantity is not None and quantity < 0:
+        draft.flag("quantity_unreadable", f"The quantity “{read.quantity}” is negative. Is this a return or a cancellation?", i)
+    elif quantity is None or quantity == 0:
         draft.flag("quantity_unreadable", f"The quantity “{read.quantity or ''}” is missing or can be read in two ways.", i)
     elif read.unit and unit is None:
         draft.flag("unit_unknown", f"The unit “{read.unit}” is not known.", i)
