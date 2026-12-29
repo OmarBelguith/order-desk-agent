@@ -46,7 +46,8 @@ SPEAKS = {
 
 # A wish counts as told when a question quotes it. These questions name a wish without quoting it; set by hand before each set's first run.
 ALSO = {"A09": {"currency"}, "A21": {"split_delivery", "article_twice"}, "A27": {"not_an_order"}, "A29": {"address_unknown"},
-        "B22": {"split_delivery"}, "B28": {"not_an_order", "no_lines"}, "B32": {"price_mismatch"}}
+        "B22": {"split_delivery"}, "B28": {"not_an_order", "no_lines"}, "B32": {"price_mismatch"},
+        "C11": {"currency"}, "C14": {"address_unknown"}}
 QUOTED = {"A30": "free of charge"}  # and here a quoted wish names a price
 
 
