@@ -108,6 +108,9 @@ def _said(text: str, read: dict, aliases=ALIASES) -> dict:
 def test_payment_terms_the_model_left_out_are_asked_about_once():
     text = "WH-1\nWM-4711 2.000 Stk 9,90 100 Stk\nZahlungsziel 60 Tage netto"
     assert "Zahlungsziel 60 Tage netto" in _said(text, reading())["payment_terms"]
+    text = "WH-1\nWM-4711 2.000 Stk 9,90 100 Stk\nZahlung 14 Tage 3 % Skonto, 45 Tage netto"
+    assert "Zahlung 14 Tage 3 % Skonto, 45 Tage netto" in _said(text, reading())["payment_terms"]
+    text = "WH-1\nWM-4711 2.000 Stk 9,90 100 Stk\nZahlungsziel 60 Tage netto"
     accepted = {**ALIASES, "10014": ALIASES["10014"] | {terms_key("Zahlungsziel 60 Tage netto"): "accepted"}}
     assert _said(text, reading(), accepted) == {}
 

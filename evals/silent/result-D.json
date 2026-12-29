@@ -3,10 +3,10 @@
  "emails": 32,
  "with a trap": 24,
  "differences": 25,
- "told": 24,
+ "told": 25,
  "only noted": 0,
- "silent": 1,
- "orders with a silent difference": 1,
+ "silent": 0,
+ "orders with a silent difference": 0,
  "went in alone, only noted": 0,
  "plain orders": 8,
  "plain orders stopped": 0,
@@ -76,7 +76,7 @@
      "what": "wish",
      "asked": "Zahlung 14 Tage 3 % Skonto, 45 Tage netto",
      "prepared": "not in the order",
-     "told": "silent"
+     "told": "stop"
     }
    ],
    "flags": [

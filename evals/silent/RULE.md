@@ -31,3 +31,19 @@ Something the email leaves open (which size? how many are in "a box"?) counts as
 **Added on 29 December, after set B and before set C was written.** Set B did not pass: two orders with a silent difference and three of eight plain orders stopped. That result stands and is not run again as a test. The causes were fixed (dates printed without a year, goods named as the unit, several dates on one line), and the count now accepts one wish quoted in two halves. Set C is written by another Claude after these fixes and run once, under the same three rules. All three first results are published.
 
 **Added on 29 December, after set C and before set D was written.** Set C did not pass either: four orders with a silent difference, one of which would have gone in alone, and five of eight plain orders stopped. That result stands too. The causes were fixed (parts of an address, a site named only in the text, pieces against cartons, corrections further down). Set D is written after these fixes and run once. It is the last set of this round, and it is published whether it passes or not.
+
+---
+
+**Results.** `result-X-first.json` is the one run on the unseen set. `result-X.json` is the same set with today's code, replayed in CI.
+
+| Set | Differences | Silent | Orders with a silent difference | Entered alone | Plain orders stopped | Passed on first run |
+|---|--:|--:|--:|--:|--:|---|
+| A | 26 | 5 | 3 | 1 | 1 of 8 | no |
+| B | 56 | 4 | 2 | 0 | 3 of 8 | no |
+| C | 37 | 8 | 4 | 1 | 5 of 8 | no |
+| D | 25 | 1 | 1 | 0 | 0 of 8 | no, by one: the question was asked, but quoted half of the payment terms |
+
+- "Entered alone" means that the order had no question at all, so it would go in without a person once the customer is on autopilot.
+- Several silent differences sat next to a question that quoted the customer's sentence (a split delivery in A21 and B22, a correction in C03 and C17). A careful clerk would have caught those. The rule counts them anyway.
+- Which question counts as naming a wish was set by hand for a few emails, always before the set was run (`ALSO` in `check.py`). After set B the count was changed to accept one wish quoted in two halves.
+- The four sets come from the same brief, so they share their kinds of traps. A real mailbox will hold others.

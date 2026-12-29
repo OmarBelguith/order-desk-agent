@@ -212,7 +212,7 @@ def _counted_twice(draft: Draft, text: str, articles) -> None:
 def _left_over(draft: Draft, read: ReadOrder, incoming: Incoming, articles, learned: dict[str, str], today: date) -> None:
     """What the text says and the prepared order does not carry. Looked for in code, whatever the model made of it."""
     quoted = " ".join(_squash(x) for x in read.special_instructions)
-    for sentence in re.split(r"\n|(?<=[.!?;])\s+(?=\D)|,\s", incoming.text):
+    for sentence in re.split(r"\n|(?<=[.!?;])\s+(?=\D)", incoming.text):
         sentence = sentence.strip()
         if TERMS.search(fold(sentence)) and _squash(sentence) not in quoted and terms_key(sentence) not in learned:
             draft.flag("payment_terms", f"The customer names terms the ERP order does not carry: “{sentence}”")

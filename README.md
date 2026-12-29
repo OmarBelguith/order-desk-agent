@@ -23,8 +23,8 @@ Every push recomputes the results from recorded model answers. If the prompt, th
 
 | Model | Right without a question | Asked for the right reason | Wrong and unnoticed | Cost per order | Median time |
 |---|--:|--:|--:|--:|--:|
-| Claude Haiku 5.5 | 22 of 22 | 20 of 20 | 0 | $0.0008 | 4.4 s |
-| Mistral 5 Flash | 22 of 22 | 20 of 20 | 0 | $0.0005 | 5.9 s |
+| Claude Haiku 5.5 | 21 of 22 | 20 of 20 | 0 | $0.0008 | 4.4 s |
+| Mistral 5 Flash | 21 of 22 | 20 of 20 | 0 | $0.0005 | 5.9 s |
 
 **24 damaged scans** (`python -m evals.stress`, Claude Haiku 5.5). A full score on clean documents says little, so this set asks a different question: when the model misreads, does the order still go through?
 
@@ -35,7 +35,20 @@ Every push recomputes the results from recorded model answers. If the prompt, th
 | heavy | 0 | 0 | 6 | 0 |
 | extreme | 0 | 0 | 6 | 0 |
 
-**Read these numbers with care.** All orders are made up, and the person who wrote the tests also wrote the agent. They show that the parts work together. They do not show how the agent does on a real company's mail. That is what shadow mode is for. Even 22 out of 22 only supports a claim of 85% (95% confidence), and the scorecard in the app prints that figure next to the good-looking one.
+The one needless question on the 44 orders came in with the checks described next: a customer corrects "4 boxes" to "6 boxes" without a price, and a box could be a pack or a carton.
+
+**Does it ever change an order without saying so?** (`python -m evals.silent.check D`) A customer asks for 60 days to pay, or writes "3000 pieces (= 2 cartons)" when two cartons hold 4000. Whatever the agent then enters differs from the email, and somebody has to be told. The [rule](evals/silent/RULE.md) was written before the first run: no unmentioned difference on any order, and at most one in eight plain orders stopped. Each set is 32 emails, 24 of them with a trap, written by a Claude that had not seen the agent. Each was run once, then its causes were fixed, then the next set was written.
+
+| Set, first run | Differences | Nobody was told | Orders affected | of these entered alone | Plain orders stopped |
+|---|--:|--:|--:|--:|--:|
+| A | 26 | 5 | 3 | 1 | 1 of 8 |
+| B | 56 | 4 | 2 | 0 | 3 of 8 |
+| C | 37 | 8 | 4 | 1 | 5 of 8 |
+| D | 25 | 1 | 1 | 0 | 0 of 8 |
+
+So no set has passed the strict rule on its first run. Set D missed it by one: the agent stopped the order and asked about the payment terms, but quoted only half of them. That is fixed as well, and all four sets now pass, which says little because the agent has been fitted to them. For these sets Claude Haiku 5.5 read the emails as a subagent with the same prompt, not through the API.
+
+**Read these numbers with care.** All orders are made up, and the person who wrote the tests also wrote the agent. They show that the parts work together. They do not show how the agent does on a real company's mail. That is what shadow mode is for. Even 22 out of 22 would only support a claim of 85% (95% confidence), and the scorecard in the app prints that figure next to the good-looking one.
 
 ## Earning write access
 
