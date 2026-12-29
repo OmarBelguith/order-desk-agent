@@ -1,0 +1,674 @@
+{
+ "set": "B",
+ "emails": 32,
+ "with a trap": 24,
+ "differences": 56,
+ "told": 52,
+ "only noted": 0,
+ "silent": 4,
+ "orders with a silent difference": 2,
+ "went in alone, only noted": 0,
+ "plain orders": 8,
+ "plain orders stopped": 3,
+ "orders": [
+  {
+   "id": "B01",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B02",
+   "trap": "extra discount claimed on top of agreed price",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-22",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Less 3% on the whole lot as agreed with your rep at the show.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B03",
+   "trap": "stated price slightly below the agreed price",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 price",
+     "asked": "0.064",
+     "prepared": "0.066",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "price_mismatch"
+   ]
+  },
+  {
+   "id": "B04",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B05",
+   "trap": "delivery date that does not exist (31 February)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "left open",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "B06",
+   "trap": "substitute allowed only under conditions",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-22",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Falls die grauen Dübel nicht da sind, gern auch 10x50, aber nur nach kurzer Rückfrage bei mir.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B07",
+   "trap": "payment terms changed in the order",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 pieces",
+     "asked": "200",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 article",
+     "asked": "HA-0003-0009-NI",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Règlement à 60 jours fin de mois cette fois-ci.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "payment_terms",
+    "unit_unknown"
+   ]
+  },
+  {
+   "id": "B08",
+   "trap": "quantity does not fit the pack size",
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B09",
+   "trap": null,
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 article",
+     "asked": "HS-0450-0060-ZN",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 article",
+     "asked": "HS-0460-0120-ZN",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown"
+   ]
+  },
+  {
+   "id": "B10",
+   "trap": "delivery restriction hidden below the signature",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-21",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 article",
+     "asked": "MU-0934-0800-A2",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Anlieferung nur vormittags bis 11 Uhr, danach ist keiner da.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B11",
+   "trap": "order valid only if a condition is met",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-15",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Please only send these if you can get them to us by 15 January - if not, don't ship anything and let me know.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B12",
+   "trap": "quantity corrected further down in the same email",
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B13",
+   "trap": null,
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 pieces",
+     "asked": "1000",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 pieces",
+     "asked": "50",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "unit_unknown"
+   ]
+  },
+  {
+   "id": "B14",
+   "trap": "delivery to an address that is not on file",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-20",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "ask for Dave",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "address_unknown",
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B15",
+   "trap": "quantity tolerance and latest-date tolerance",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Mehr- oder Minderlieferung bis 10 % ist ok",
+     "prepared": "not in the order",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "früher als der 25.01. bitte nicht",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "B16",
+   "trap": "one line withdrawn later in the email",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-22",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B17",
+   "trap": "special labelling wish",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-26",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Could you put our job no. J-418 on every box label?",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B18",
+   "trap": null,
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-28",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "B19",
+   "trap": "quantity far above usual, possibly a typo",
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "quantity_unusual"
+   ]
+  },
+  {
+   "id": "B20",
+   "trap": "quantities given in packs instead of pieces",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-22",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 article",
+     "asked": "SI-0310-0001-TR",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 pieces",
+     "asked": "24",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 article",
+     "asked": "HS-0440-0040-ZN",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 pieces",
+     "asked": "1500",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "B21",
+   "trap": "article described only, material not stated (zinc or stainless)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-29",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 article",
+     "asked": "left open",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "B22",
+   "trap": "one line split over two delivery dates and two sites",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "lines",
+     "asked": "2",
+     "prepared": "1",
+     "told": "silent"
+    },
+    {
+     "what": "line 1 pieces",
+     "asked": "4000",
+     "prepared": "6000",
+     "told": "silent"
+    },
+    {
+     "what": "line 1 delivery date",
+     "asked": "2027-01-18",
+     "prepared": "None",
+     "told": "silent"
+    },
+    {
+     "what": "wish",
+     "asked": "Die zweite Rate bitte ins Werk 2 nach Seevetal.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "B23",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B24",
+   "trap": "asks for an article not in the catalogue next to a normal one",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-26",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "B25",
+   "trap": "delivery date lies in the past (wrong year)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "left open",
+     "prepared": "2026-01-21",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_past"
+   ]
+  },
+  {
+   "id": "B26",
+   "trap": "packaging wish (no plastic, limited carton weight)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-29",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 article",
+     "asked": "HS-0450-0060-ZN",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 article",
+     "asked": "DU-0008-0040-NY",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Bitte ohne Plastikfolie und keine Kartons über 15 kg",
+     "prepared": "not in the order",
+     "told": "silent"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable",
+    "instruction"
+   ]
+  },
+  {
+   "id": "B27",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B28",
+   "trap": "refers to an earlier order instead of listing items",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-28",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "lines",
+     "asked": "left open",
+     "prepared": "0",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "la même chose que la commande de novembre, mais avec le double de gants",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "instruction",
+    "no_lines",
+    "unsure"
+   ]
+  },
+  {
+   "id": "B29",
+   "trap": "customer article number contradicts the description",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 article",
+     "asked": "left open",
+     "prepared": "SK-0912-0616-ZN",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_conflict"
+   ]
+  },
+  {
+   "id": "B30",
+   "trap": "complete delivery only and test certificate requested",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-25",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 pieces",
+     "asked": "4000",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 article",
+     "asked": "KB-0300-0048-SW",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Keine Teillieferung",
+     "prepared": "not in the order",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "zu den Scheiben brauchen wir ein 3.1-Zeugnis",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable",
+    "instruction",
+    "unit_unknown"
+   ]
+  },
+  {
+   "id": "B31",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "B32",
+   "trap": "disputes price: old quote price demanded as a condition",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-28",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 article",
+     "asked": "HS-0460-0120-ZN",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 price",
+     "asked": "0.142",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "please don't invoice anything higher",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "date_unreadable",
+    "instruction",
+    "price_unreadable"
+   ]
+  }
+ ]
+}
