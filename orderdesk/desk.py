@@ -50,7 +50,7 @@ class Desk:
     def __init__(self, store: Store, erps: Erps, gateway: Gateway, reader_login: str, workers: int = 2, today=date.today):
         self.store, self.erps, self.gateway = store, erps, gateway
         self.reader_login = reader_login  # opens the master data before the responsible clerk is known
-        self.pool = ThreadPoolExecutor(workers, thread_name_prefix="desk")
+        self.pool = ThreadPoolExecutor(workers, thread_name_prefix="desk") if workers else None  # without workers, the caller waits
         self.today = today
 
     def origin(self, order_id: int) -> str:
@@ -68,7 +68,7 @@ class Desk:
         return order_id, new
 
     def _start(self, order_id: int, wait: bool) -> None:
-        if wait:
+        if wait or self.pool is None:
             self.process(order_id)
         else:
             self.pool.submit(self.process, order_id)
@@ -129,7 +129,7 @@ class Desk:
             self.store.write_log(AGENT, "model call", order_id, model=result.model, prompt=PROMPT_VERSION, cost_usd=result.cost_usd,
                                  ms=result.ms, masked=sorted(result.masked), images_sent_unmasked=result.images_sent)
             say(f"{_count(len(read.lines), 'line')}, {_count(len(result.masked), 'personal detail')} masked"
-                + (f", {_count(result.images_sent, 'image')} sent unmasked" if result.images_sent else ""))
+                + (f", {_count(result.images_sent, 'image')} sent unmasked" if result.images_sent else ""), result.ms)  # a recorded answer keeps the time of the real call
 
         with self._step(order_id, "match") as say:
             waiting = self._waiting(order_id)
@@ -413,19 +413,19 @@ class Desk:
 
 class _Step:
     def __init__(self, store: Store, order_id: int, name: str):
-        self.store, self.order_id, self.name, self.detail = store, order_id, name, ""
+        self.store, self.order_id, self.name, self.detail, self.ms = store, order_id, name, "", 0
 
     def __enter__(self):
         self.started = time.monotonic()
         self.store.step(self.order_id, self.name, "running")
 
-        def say(detail: str) -> None:
-            self.detail = detail
+        def say(detail: str, ms: int = 0) -> None:
+            self.detail, self.ms = detail, ms
         return say
 
     def __exit__(self, kind, error, trace):
         if kind is None:
-            self.store.step(self.order_id, self.name, "done", self.detail, _ms(self.started))
+            self.store.step(self.order_id, self.name, "done", self.detail, max(self.ms, _ms(self.started)))
         return False
 
 

@@ -9,9 +9,11 @@ import json
 import os
 import secrets
 import time
+from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import date
 from decimal import Decimal
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
@@ -99,17 +101,26 @@ def desk_from_environment() -> Desk:
     return Desk(store, erps, Gateway(env.get("ORDERDESK_MODEL", "anthropic/claude-haiku-5.5"), store), catalog.READER["login"])
 
 
-def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: bool | None = None) -> FastAPI:
+@lru_cache(maxsize=64)
+def _opened(name: str, content: bytes, sender: str):
+    """Looking at an order asks for its file and every page of it, and drawing a page is slow."""
+    return open_file(name, content, sender)
+
+
+def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: bool | None = None, public: bool = False,
+               secret: str | None = None, sample: Callable[[str], tuple[str, bytes]] | None = None) -> FastAPI:
+    """`public` is for strangers, see public.py: no files of their own. `sample` replaces freshly drawn samples."""
     desk = desk or desk_from_environment()
     people = {u["login"]: u for u in users or catalog.CLERKS}
     demo = os.environ.get("ORDERDESK_DEMO", "1") == "1" if demo is None else demo
-    sessions = Sessions(os.environ.get("ORDERDESK_SECRET"))
+    sessions = Sessions(secret or os.environ.get("ORDERDESK_SECRET"))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         desk.resume()
         yield
-        desk.pool.shutdown(wait=False, cancel_futures=True)
+        if desk.pool:
+            desk.pool.shutdown(wait=False, cancel_futures=True)
 
     app = FastAPI(title="Order desk", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.desk = desk
@@ -117,7 +128,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
     @app.middleware("http")
     async def headers(request: Request, call_next):
         response = await call_next(request)
-        response.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+        response.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; "
                                                        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -143,6 +154,11 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
 
     # ---------- signing in ----------
 
+    @app.get("/api/demo")
+    def about():
+        """What the start page needs to know before anybody has signed in."""
+        return {"public": public, "model": desk.gateway.model}
+
     @app.get("/api/people")
     def list_people():
         return list(people.values()) if demo else []
@@ -163,7 +179,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
 
     @app.get("/api/me")
     def me(who: dict = Depends(user)):
-        return who | {"demo": demo}
+        return who | {"demo": demo, "public": public}
 
     # ---------- orders ----------
 
@@ -181,7 +197,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
         row = visible(order_id, who)
         name, content = desk.store.file(order_id)
         try:
-            incoming = open_file(name, content, row["sender"])
+            incoming = _opened(name, content, row["sender"])
             parts = [{"name": p.name, "text": p.text, "pages": len(p.images)} for p in incoming.parts]
         except UnreadableDocument:
             parts = []
@@ -194,7 +210,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
     def get_page(order_id: int, part: int, page: int, who: dict = Depends(user)):
         row = visible(order_id, who)
         name, content = desk.store.file(order_id)
-        images = open_file(name, content, row["sender"]).parts
+        images = _opened(name, content, row["sender"]).parts
         if not 0 <= part < len(images) or not 0 <= page < len(images[part].images):
             raise HTTPException(404, "There is no such page.")
         return Response(images[part].images[page], media_type="image/png")
@@ -203,6 +219,8 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
     def upload(file: UploadFile = File(...), sender: str = Form(""), who: dict = Depends(user)):
         if who["role"] == "auditor":
             raise NotAllowed("Your role does not allow this.")
+        if public:
+            raise NotAllowed("The public demo takes only its own samples.")
         content = file.file.read(MAX_BYTES + 1)
         order_id, new = desk.receive(file.filename or "upload", content, sender.strip().lower(), by=who["login"])
         return {"id": order_id, "new": new}
@@ -318,9 +336,9 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
             raise HTTPException(404, "There is no such sample.")
         if who["role"] == "auditor":
             raise NotAllowed("Your role does not allow this.")
-        file, content = gallery.build(name, date.today())
-        order_id, _ = desk.receive(file, content, by=who["login"])
-        return {"id": order_id}
+        file, content = sample(name) if sample else gallery.build(name, date.today())
+        order_id, new = desk.receive(file, content, by=who["login"])
+        return {"id": order_id, "new": new}
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 

@@ -25,7 +25,7 @@ build-backend = "setuptools.build_meta"
 include = ["orderdesk*"]
 
 [tool.setuptools.package-data]
-orderdesk = ["web/static/*"]
+orderdesk = ["web/static/*", "demo/answers.jsonl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

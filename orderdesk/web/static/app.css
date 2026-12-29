@@ -22,7 +22,7 @@ button:hover:not(:disabled) { border-color: var(--soft); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.main { background: #0d6b4b; border-color: #0d6b4b; color: #fff; font-weight: 600; }
 button.main:hover:not(:disabled) { background: #0a573d; }
-button.link { border: 0; background: none; padding: 0; min-height: 0; text-decoration: underline; text-underline-offset: 3px; }
+button.link { text-align: left; border: 0; background: none; padding: 0; min-height: 0; text-decoration: underline; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 input, select { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 8px; min-height: 36px; width: 100%; min-width: 0; }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
@@ -33,7 +33,7 @@ header.top { background: var(--brand); color: #fff; }
 .bar { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 26px; min-height: 58px; flex-wrap: wrap; }
 .bar .name { font-weight: 700; font-size: 17px; text-decoration: none; }
 .bar nav { display: flex; gap: 4px; flex: 1; }
-.bar nav a { padding: 8px 12px; border-radius: 6px; text-decoration: none; opacity: .82; }
+.bar nav a { white-space: nowrap; padding: 8px 12px; border-radius: 6px; text-decoration: none; opacity: .82; }
 .bar nav a:hover { opacity: 1; }
 .bar nav a[aria-current] { background: rgb(255 255 255 / .16); opacity: 1; }
 .bar .who { display: flex; align-items: center; gap: 10px; font-size: 14px; }
@@ -126,6 +126,27 @@ mark.private { background: var(--ink); color: var(--panel); }
 #toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--ink); color: var(--bg); padding: 11px 17px; border-radius: 8px; max-width: min(92vw, 640px); opacity: 0; pointer-events: none; transition: opacity .15s; }
 #toast.on { opacity: 1; }
 
+.note { background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--soft); }
+.note .bar { min-height: 38px; gap: 6px 18px; padding-top: 6px; padding-bottom: 6px; } .note .bar span { flex: 1 1 260px; }
+.hint { display: flex; gap: 8px 20px; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 14px; }
+.hint > div { flex: 1 1 280px; } .hint a { white-space: nowrap; }
+.welcome { max-width: 980px; padding-top: 9vh; display: grid; gap: 18px; }
+.welcome h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.12; letter-spacing: -.025em; max-width: 20ch; }
+.welcome .lead { font-size: 18px; color: var(--soft); max-width: 62ch; }
+.welcome .row { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; margin: 6px 0 22px; }
+.big { padding: 12px 22px; font-size: 17px; min-height: 50px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 28px; margin-bottom: 14px; } .three p { color: var(--soft); margin-top: 6px; }
+summary { cursor: pointer; font-weight: 600; }
+.roles { display: grid; gap: 8px; margin-top: 12px; } .roles button { text-align: left; } .roles b { display: block; }
+.samples i { font: 600 12px/1.6 system-ui, sans-serif; color: var(--go); background: var(--go-bg); border-radius: 4px; padding: 0 6px; margin-left: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .play .steps li { animation: arrive .35s both; }
+  .play .steps li:nth-child(2) { animation-delay: .5s; } .play .steps li:nth-child(3) { animation-delay: 1.7s; } .play .steps li:nth-child(4) { animation-delay: 2.1s; }
+  .play .steps li:nth-child(5) { animation-delay: 2.5s; } .play .steps li:nth-child(6) { animation-delay: 2.9s; }
+  .play .order > .stack, .play .hint, .play .head .tag { animation: arrive .4s 3.2s both; }
+}
+@keyframes arrive { from { opacity: 0; translate: 0 6px; } }
+
 @media (max-width: 1000px) {
   .order { grid-template-columns: minmax(0, 1fr); } .paper { position: static; max-height: 460px; order: 2; }
   .steps { grid-template-columns: repeat(3, 1fr); } .samples { grid-template-columns: 1fr 1fr; }
@@ -133,7 +154,7 @@ mark.private { background: var(--ink); color: var(--panel); }
 }
 @media (max-width: 640px) {
   main { padding: 18px 16px 50px; } .bar { padding: 8px 16px; gap: 8px 14px; } .bar nav { order: 3; flex-basis: 100%; overflow-x: auto; }
-  .steps, .samples, .drop { grid-template-columns: 1fr; } .steps li { border-left: 0; }
+  .steps, .samples, .drop, .three { grid-template-columns: 1fr; } .welcome { padding-top: 32px; } .steps li { border-left: 0; }
   .inbox .hide { display: none; }
 }
 

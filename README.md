@@ -58,6 +58,16 @@ A manager can let the agent write on its own for a customer after 20 compared or
 | Who did what? | Every step is in a log where each entry carries the hash of the one before. Export is one JSON object per line. |
 | What can it cost? | A monthly cap. The most a call can cost is reserved first, so parallel orders cannot overshoot it. |
 
+## The public demo
+
+`orderdesk/public.py` lets strangers try the desk without a key, a login or a bill. `docker build -f Dockerfile.vercel -t order-desk-demo . && docker run -p 8080:8080 order-desk-demo` starts it on http://localhost:8080.
+
+- **Each visitor gets a private copy**: an own desk, database and ERP in memory. Visitors cannot send files of their own.
+- **The model's answers are recorded** (`orderdesk/demo/answers.jsonl`) from real calls to Claude Haiku 5.5. Everything after the model runs live.
+- **The server may forget.** The browser keeps the list of what its visitor did, and a server that does not know the visitor does it again on a fresh copy, with the same result down to the last hash in the log. So it runs on hosts that stop idle servers or start several.
+
+`python -m orderdesk.public record --max-usd 0.10` records the answers again after a change to the prompt, the schema or a sample.
+
 ## Run it
 
 Python 3.12 or newer, and a key for [OpenRouter](https://openrouter.ai) or any other server with an OpenAI-style chat API.
@@ -118,7 +128,7 @@ scripts/odoo_up.sh && ORDERDESK_TEST_ODOO=http://localhost:8069 pytest tests/tes
 ## What is missing
 
 - **Real orders.** No company has used this yet.
-- **A company login.** The demo lets you pick a person without a password. Do not put it online with real data.
+- **A company login.** The demo lets you pick a person without a password. Do not put it online with real data; the public demo has none.
 - **A mailbox.** Orders arrive by upload or API. The sender check trusts the address in the email, so the mail server has to verify senders (SPF, DKIM) before a live mailbox is connected.
 - **Order numbers and dates on scans.** Matching sums prove the lines were read correctly. They prove nothing about the order number or the delivery date.
 - **Writing to a real SAP system.** Reading works on SAP's sandbox, writing is tested against a stand-in only, see above. It handles articles counted in pieces, and its stock figure does not take off what other orders have reserved.

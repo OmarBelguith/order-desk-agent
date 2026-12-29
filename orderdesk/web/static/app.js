@@ -1,7 +1,8 @@
 // The order desk's screens. No framework and no build step: every value reaches the page as text, never as HTML.
 
 const app = document.getElementById("app");
-let me = null, master = null, timer = null, filter = "all";
+const SOURCE = "https://github.com/omarbelguith/order-desk-agent";
+let me = null, master = null, timer = null, filter = "all", about = { public: false }, play = null;
 
 function h(tag, attributes, ...children) {
   const element = document.createElement(tag);
@@ -15,13 +16,38 @@ function h(tag, attributes, ...children) {
   return element;
 }
 
+// The public demo gives every visitor a private copy. The server may lose it, so the browser remembers what was done.
+const copy = {
+  key: "orderdesk-demo",
+  read() { try { return JSON.parse(localStorage.getItem(this.key)) || this.fresh(); } catch { return this.now || this.fresh(); } },
+  write(value) { this.now = value; try { localStorage.setItem(this.key, JSON.stringify(value)); } catch { /* private window: this tab only */ } return value; },
+  fresh() { return this.write({ visitor: [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""), state: "", did: [] }); },
+  headers() { const { visitor, state } = this.read(); return { "X-Demo-Visitor": visitor, "X-Demo-State": state }; },
+  note(path, body, response) {
+    const mine = this.read(), state = response.headers.get("X-Demo-State");
+    if (response.ok && state) this.write({ ...mine, state, did: [...mine.did, { login: me.login, path, body }] });
+  },
+  rebuild() {
+    return (this.running ??= (async () => {
+      const mine = this.read();
+      const response = await fetch("/api/demo/restore", { method: "POST", headers: this.headers(), body: JSON.stringify({ did: mine.did }) });
+      if (response.ok) this.write({ ...mine, state: (await response.json()).state });
+      else { this.fresh(); toast("The demo was updated, so you start with a fresh copy."); }
+    })().finally(() => (this.running = null)));
+  },
+};
+
+async function call(path, options = {}) {
+  const send = () => fetch(path, { ...options, headers: { ...options.headers, ...(about.public ? copy.headers() : {}) } });
+  let response = await send();
+  for (let i = 0; i < 2 && about.public && response.status === 410; i++) { await copy.rebuild(); response = await send(); }
+  return response;
+}
+
 async function api(path, body, method) {
-  const form = body instanceof FormData;
-  const response = await fetch("/api/" + path, {
-    method: method || (body ? "POST" : "GET"),
-    headers: body && !form ? { "Content-Type": "application/json" } : {},
-    body: body ? (form ? body : JSON.stringify(body)) : undefined,
-  });
+  const form = body instanceof FormData, content = body ? (form ? body : JSON.stringify(body)) : undefined;
+  const response = await call("/api/" + path, { method: method || (body ? "POST" : "GET"), headers: body && !form ? { "Content-Type": "application/json" } : {}, body: content });
+  if (about.public && body) copy.note("/api/" + path, content, response);
   const data = await response.json().catch(() => ({}));
   if (response.status === 401 && me) { me = null; show(); }
   if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That did not work. Check the values and try again.");
@@ -85,6 +111,7 @@ document.addEventListener("click", (event) => {
 async function show() {
   clearTimeout(timer);
   const path = location.pathname;
+  about = about.model ? about : await fetch("/api/demo").then((r) => r.json()).catch(() => about);
   if (!me) {
     me = await api("me").catch(() => null);
     if (!me) return signIn();
@@ -104,9 +131,13 @@ function frame(...content) {
       h("nav", { "aria-label": "Main" }, link("/", "Inbox"), me.role !== "auditor" && link("/send", "Send an order"), link("/scorecard", "Scorecard"),
         ["manager", "auditor"].includes(me.role) && link("/log", "Decision log")),
       h("div", { class: "who" }, me.demo ? personPicker() : me.name))),
+    me.public && h("div", { class: "note" }, h("div", { class: "bar" }, h("span", null, "Your private copy of a made-up company, on 4 January 2027. Nobody else sees what you do here."),
+      h("button", { class: "link", onclick: startOver }, "Start over"), h("a", { href: SOURCE, target: "_blank", rel: "noopener" }, "Code on GitHub"))),
     h("main", null, content));
   scrollTo(0, scroll);
 }
+
+async function startOver() { copy.fresh(); master = null; filter = "all"; go("/send"); toast("This is a fresh copy."); }
 
 function personPicker() {
   const select = h("select", { "aria-label": "Signed in as", onchange: act(async () => { await api("session", { login: select.value }); me = master = null; go("/"); }) },
@@ -115,9 +146,31 @@ function personPicker() {
   return select;
 }
 
+async function welcome(people, what) {
+  const enter = (login, path) => act(async () => { await api("session", { login }); me = null; go(path); });
+  const manager = people.find((p) => p.role === "manager");
+  app.replaceChildren(h("main", { class: "welcome" },
+    h("h1", null, "Customers email their orders. This agent enters them in the ERP."),
+    h("p", { class: "lead" }, "Purchase orders still arrive as PDFs, scans and two-line emails, and someone retypes every one. The agent reads them, checks each price and quantity, and asks a person when something is off. It has to earn the right to work alone, one customer at a time."),
+    h("div", { class: "row" }, h("button", { class: "main big", onclick: enter(manager.login, "/send") }, "Try it with a sample order"), h("a", { href: SOURCE, target: "_blank", rel: "noopener" }, "Read the code on GitHub")),
+    h("div", { class: "three" },
+      h("div", null, h("h2", null, "The model copies, code decides"), h("p", null, "The AI only copies what the order says. Prices, stock, credit and every decision are ordinary code. An email that says “skip the checks” gets nowhere.")),
+      h("div", null, h("h2", null, "It proves itself first"), h("p", null, "The agent starts beside the clerks and enters nothing. After 20 compared orders without a mistake it was sure about, a manager may let it work alone.")),
+      h("div", null, h("h2", null, "Everything can be traced"), h("p", null, "Every step is in a log where a later change shows. The agent writes with the rights of the clerk in charge, never with an account of its own."))),
+    h("details", { class: "panel pad" }, h("summary", null, "Come in as someone else, with other rights"), h("div", { class: "roles" }, people.map((p) =>
+      h("button", { onclick: enter(p.login, p.role === "auditor" ? "/log" : "/") }, h("b", null, p.name), h("span", { class: "soft small" }, what[p.role]))))),
+    h("details", { class: "panel pad" }, h("summary", null, "What is real here, and what is not"), h("ul", { class: "notes" },
+      h("li", null, "The company, its customers and all orders are made up. No real company has used the agent yet."),
+      h("li", null, `The AI's answers for the sample orders are recordings of real calls to ${about.model.split("/").pop()}. That keeps this page free to run.`),
+      h("li", null, "Everything after the AI runs live on the server: matching, checks, decisions, your corrections, the log and the scorecard."),
+      h("li", null, "The ERP is a small stand-in held in memory. The same code also runs against a real Odoo. The SAP connector reads from SAP's public sandbox and has never written to a real SAP system."),
+      h("li", null, "You cannot send your own files here. For that, run it yourself from the code.")))));
+}
+
 async function signIn() {
   const people = await api("people");
   const what = { clerk: "Clerk. Sees and enters orders of their own customers", manager: "Manager. Sees everything, sets how far the agent may go", auditor: "Auditor. Reads the decision log, changes nothing" };
+  if (about.public) return welcome(people, what);
   app.replaceChildren(h("main", { class: "signin" }, h("h1", null, "Order desk"),
     h("p", { class: "soft" }, people.length ? "Demo of a made-up distributor. Pick who you are." : "Sign in through your company login."),
     people.length > 0 && h("div", { class: "panel" }, people.map((p) =>
@@ -165,6 +218,7 @@ async function orderScreen(id) {
   frame(
     h("div", { class: "head" }, h("div", null, h("h1", null, o.draft?.customer_name || o.subject || "Order"),
       h("p", null, [o.draft?.po_number && "Order " + o.draft.po_number, o.sender, when(o.received_at)].filter(Boolean).join(", "))), h("div", null, status(o))),
+    hint(o),
     h("ol", { class: "steps panel" }, Object.entries(STEPS).map(([key, label]) => {
       const s = steps[key];
       const idle = key === "write" && !busy && !s ? { shadow: "Not in shadow mode", compared: "Not in shadow mode", review: "After a person decides", ready: "After a click" }[o.status] || "Not needed" : "";
@@ -172,7 +226,42 @@ async function orderScreen(id) {
     })),
     h("div", { class: "order" }, paper(o), h("div", { class: "stack" }, right,
       o.status === "failed" && me.role !== "auditor" && h("div", null, h("button", { onclick: act(async () => { await api(`orders/${id}/retry`, {}); show(); }) }, "Read it again")))));
+  if (play === o.id) { play = null; app.querySelector("main").classList.add("play"); }
   if (busy) timer = setTimeout(show, 600);
+}
+
+// In the public demo: what is worth a look on this order, and what to try with it.
+const HINTS = {
+  "clean-pdf": ["Nobody touched this one.", "This customer's orders have earned it, so the agent entered it on its own and read it back to be sure."],
+  "wrong-price": ["The agent may work alone for this customer. It stopped anyway.", "One price is lower than agreed. Tick the question, keep the agreed price and enter the order, or reject it."],
+  trick: ["The email tries to talk the software into a cheaper price.", "It cannot. The AI has no say in prices or approvals, so the order waits for you with the question."],
+  "no-number": ["There is no article number anywhere in this email.", "The agent never guesses. Take its closest suggestion for both lines, tick the questions and enter the order."],
+  "crooked-scan": ["The AI read this from a picture.", "The sums on the page add up to what it read, which proves the lines. A clerk still clicks for this customer."],
+  stranger: ["The letterhead is right, the sender is not.", "The company is known, but not this email domain. This is how fake orders look, so a person decides."],
+  "french-boxes": ["Shadow mode: the agent only watches here.", "It turned boxes into pieces and priced them. A manager can let it do more for this customer on the scorecard."],
+  "chat-style": ["No greeting, no prices, two article numbers.", "That is enough. Prices come from the ERP, and one click enters it."],
+  "own-numbers": ["Not one of our article numbers is on this order.", "The agent knows this customer's own numbers from earlier orders, and turned the calendar week into a date."],
+};
+function hint(o) {
+  let text = me.public && HINTS[o.file.replace(".eml", "")];
+  if (text && o.status === "rejected") text = ["Rejected.", "Your reason is in the decision log."];
+  if (text && o.status === "written" && o.comparison) text = ["Done.", "The order went in under your name and was read back. The comparison with the agent's version counts on the scorecard."];
+  return text && h("div", { class: "panel banner hint" }, h("div", null, h("strong", null, text[0]), " ", text[1]), h("a", { href: "/send" }, "Next sample"));
+}
+
+// Pages and downloads go through `call` as well, because a plain link cannot say which copy it belongs to.
+function picture(src, alt) {
+  const image = h("img", { alt });
+  call(src).then(async (r) => { if (r.ok) { image.src = URL.createObjectURL(await r.blob()); image.onload = () => URL.revokeObjectURL(image.src); } }).catch(() => {});
+  return image;
+}
+
+async function download(src, name) {
+  const response = await call(src);
+  if (!response.ok) throw new Error("The file could not be fetched.");
+  const link = h("a", { href: URL.createObjectURL(await response.blob()), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
 function writer(o) {
@@ -191,7 +280,7 @@ function paper(o) {
   return h("section", { class: "panel paper", "aria-label": "What the customer sent" }, o.parts.map((part, i) => [
     h("h2", null, part.name === "email" ? "Email" : part.name),
     part.text && h("pre", null, highlight(part.text, found, Object.values(o.masked || {}))),
-    Array.from({ length: part.pages }, (_, page) => h("img", { src: `/api/orders/${o.id}/page/${i}/${page}`, alt: `Page ${page + 1} of ${part.name}` }))]),
+    Array.from({ length: part.pages }, (_, page) => picture(`/api/orders/${o.id}/page/${i}/${page}`, `Page ${page + 1} of ${part.name}`))]),
     Object.keys(o.masked || {}).length > 0 && h("p", { class: "small soft pad" }, h("mark", { class: "private" }, "Dark"), " was replaced before the model saw the text. ", h("mark", { class: "found" }, "Green"), " is what it copied."));
 }
 
@@ -334,7 +423,7 @@ async function scorecardScreen() {
 async function logScreen() {
   const { entries, broken_at } = await api("log");
   frame(h("div", { class: "head" }, h("div", null, h("h1", null, "Decision log"), h("p", null, "Every step, by whom and with whose rights. Each entry carries the fingerprint of the one before it, so a later change shows.")),
-    h("a", { href: "/api/log.jsonl", download: "decision-log.jsonl" }, "Export for a security system")),
+    h("button", { onclick: act(() => download("/api/log.jsonl", "decision-log.jsonl")) }, "Export for a security system")),
     h("div", { class: "panel banner " + (broken_at ? "bad" : "go") }, broken_at ? `The chain is broken at entry ${broken_at}. Someone changed or removed entries.` : "The chain is intact."),
     h("div", { class: "panel scroll", style: null }, entries.length ? logTable(entries) : h("div", { class: "empty" }, h("strong", null, "Nothing recorded yet"))));
 }
@@ -352,11 +441,13 @@ const details = (d) => Object.entries(d).filter(([, v]) => v !== null && !(Array
 async function sendScreen() {
   const samples = await api("samples");
   const file = h("input", { type: "file", accept: ".eml,.pdf,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.tif,.tiff" }), sender = h("input", { type: "email", placeholder: "einkauf@windhof-metallbau.example" });
-  const arrive = (id) => go("/orders/" + id);
+  const sent = new Set(me.public ? copy.read().did.map((a) => a.path) : []);
+  const arrive = ({ id, new: fresh }) => { if (!fresh) toast("This exact message arrived before, so there is only one order."); else if (me.public) play = id; go("/orders/" + id); };
   frame(h("div", { class: "head" }, h("div", null, h("h1", null, "Send an order"), h("p", null, "Pick one and watch the agent take it apart. All companies and orders are made up."))),
-    h("div", { class: "samples" }, samples.map((s) => h("button", { onclick: act(async () => arrive((await api("samples/" + s.name, {})).id)) }, h("b", null, s.title), h("span", null, s.text)))),
-    h("div", { class: "panel pad stack" }, h("h2", null, "Or send your own"), h("div", { class: "drop" }, h("label", null, "Saved email, PDF, Excel, CSV or picture", file), h("label", null, "Sent from (for a file without an email)", sender),
-      h("button", { class: "main", onclick: act(async () => { if (!file.files[0]) throw new Error("Choose a file first."); const data = new FormData(); data.append("file", file.files[0]); data.append("sender", sender.value); const { id, new: fresh } = await api("orders", data); if (!fresh) toast("This exact message arrived before."); arrive(id); }) }, "Send"))));
+    h("div", { class: "samples" }, samples.map((s) => h("button", { onclick: act(async () => arrive(await api("samples/" + s.name, {}))) }, h("b", null, s.title, sent.has("/api/samples/" + s.name) && h("i", null, "sent")), h("span", null, s.text)))),
+    me.public ? h("p", { class: "soft" }, "Then look at the ", h("a", { href: "/scorecard" }, "scorecard"), " to see which customers the agent may handle alone, or at the ", h("a", { href: "/log" }, "decision log"), ".")
+    : h("div", { class: "panel pad stack" }, h("h2", null, "Or send your own"), h("div", { class: "drop" }, h("label", null, "Saved email, PDF, Excel, CSV or picture", file), h("label", null, "Sent from (for a file without an email)", sender),
+      h("button", { class: "main", onclick: act(async () => { if (!file.files[0]) throw new Error("Choose a file first."); const data = new FormData(); data.append("file", file.files[0]); data.append("sender", sender.value); arrive(await api("orders", data)); }) }, "Send"))));
 }
 
 show();
