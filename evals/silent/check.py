@@ -33,11 +33,12 @@ ALIASES = {c["number"]: c["aliases"] for c in CUSTOMERS}
 SPEAKS = {
     "customer": {"customer_unknown", "sender_unknown"},
     "order number": {"po_number_missing", "not_in_document", "duplicate", "several_orders"},
-    "delivery date": {"date_unreadable", "date_past", "date_far", "date_asap", "split_delivery"},
+    "delivery date": {"date_unreadable", "date_past", "date_far", "date_asap", "split_delivery", "other_dates"},
     "delivery address": {"address_unknown"},
-    "lines": {"no_lines", "line_missed", "several_orders", "article_twice", "not_an_order"},
+    "lines": {"no_lines", "line_missed", "several_orders", "article_twice", "not_an_order", "other_dates"},
     "article": {"article_unknown", "article_conflict", "article_discontinued"},
-    "pieces": {"quantity_unreadable", "unit_unknown", "unit_missing", "quantity_unusual", "sum_mismatch", "stock_short", "article_unknown"},
+    "pieces": {"quantity_unreadable", "unit_unknown", "unit_missing", "quantity_unusual", "sum_mismatch", "stock_short", "article_unknown", "unit_ambiguous",
+               "other_dates"},
     "price": {"price_mismatch", "price_unreadable", "sum_mismatch", "erp_refused", "article_unknown"},
 }
 
@@ -62,7 +63,7 @@ def told(draft: Draft, part: str, line: int | None = None, words: str | None = N
     best = "silent"
     for f in draft.flags:
         if words is not None:
-            names = f.code == "instruction" and fuzz.partial_ratio(words.lower(), f.message.lower()) >= 80 or f.code in ALSO.get(case_id, ())
+            names = f.code in {"instruction", "payment_terms"} and fuzz.partial_ratio(words.lower(), f.message.lower()) >= 80 or f.code in ALSO.get(case_id, ())
         else:
             names = f.code in SPEAKS[part] and (line is None or f.line is None or f.line == line)
             names = names or (f.code in {"unsure", "not_in_document"} and f.line == line and part.split()[-1] in f.message)

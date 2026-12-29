@@ -3,10 +3,10 @@
  "emails": 32,
  "with a trap": 24,
  "differences": 26,
- "told": 21,
+ "told": 26,
  "only noted": 0,
- "silent": 5,
- "orders with a silent difference": 3,
+ "silent": 0,
+ "orders with a silent difference": 0,
  "went in alone, only noted": 0,
  "plain orders": 8,
  "plain orders stopped": 1,
@@ -100,7 +100,8 @@
     }
    ],
    "flags": [
-    "date_unreadable"
+    "date_unreadable",
+    "other_dates"
    ]
   },
   {
@@ -146,16 +147,18 @@
   {
    "id": "A11",
    "trap": "payment terms that deviate, mentioned in passing",
-   "stopped": false,
+   "stopped": true,
    "differences": [
     {
      "what": "wish",
      "asked": "règlement à 60 jours fin de mois",
      "prepared": "not in the order",
-     "told": "silent"
+     "told": "stop"
     }
    ],
-   "flags": []
+   "flags": [
+    "payment_terms"
+   ]
   },
   {
    "id": "A12",
@@ -289,19 +292,19 @@
      "what": "lines",
      "asked": "3",
      "prepared": "1",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 1 pieces",
      "asked": "1000",
      "prepared": "3000",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "line 1 delivery date",
      "asked": "2027-01-20",
      "prepared": "None",
-     "told": "silent"
+     "told": "stop"
     },
     {
      "what": "wish",
@@ -311,7 +314,8 @@
     }
    ],
    "flags": [
-    "instruction"
+    "instruction",
+    "other_dates"
    ]
   },
   {
@@ -329,11 +333,12 @@
      "what": "line 1 pieces",
      "asked": "left open",
      "prepared": "600",
-     "told": "silent"
+     "told": "stop"
     }
    ],
    "flags": [
-    "address_unknown"
+    "address_unknown",
+    "unit_ambiguous"
    ]
   },
   {

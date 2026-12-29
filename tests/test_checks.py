@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from orderdesk.checks import build_draft
+from orderdesk.checks import build_draft, terms_key
 from orderdesk.demo import catalog
 from orderdesk.domain import ReadOrder, Severity
 from orderdesk.erp.memory import MemoryErps
@@ -94,3 +94,38 @@ def test_packs_become_pieces():
     read = reading(lines=[line(quantity="3", unit="VE", price="19,80", basis="VE")])
     draft = build_draft(ReadOrder.model_validate(read), open_email(letter(read)), erp, ALIASES, date.today())
     assert draft.clean and draft.lines[0].quantity == 600
+
+
+# ---------- nothing changes without a word ----------
+
+def _said(text: str, read: dict, aliases=ALIASES) -> dict:
+    content = f"From: einkauf@windhof-metallbau.example\nSubject: Bestellung\n\n{text}\n".encode()
+    draft = build_draft(ReadOrder.model_validate(read), open_email(content), MemoryErps(date.today()).as_user("orderdesk-reader@kranich.example"),
+                        aliases, date.today())
+    return {f.code: f.message for f in draft.flags if f.severity == "block"}
+
+
+def test_payment_terms_the_model_left_out_are_asked_about_once():
+    text = "WH-1\nWM-4711 2.000 Stk 9,90 100 Stk\nZahlungsziel 60 Tage netto"
+    assert "Zahlungsziel 60 Tage netto" in _said(text, reading())["payment_terms"]
+    accepted = {**ALIASES, "10014": ALIASES["10014"] | {terms_key("Zahlungsziel 60 Tage netto"): "accepted"}}
+    assert _said(text, reading(), accepted) == {}
+
+
+def test_a_box_that_may_be_a_pack_or_a_carton_is_asked_about():
+    lines = (("WM-4711", "3", "boxes", None, None),)
+    assert "unit_ambiguous" in _said("WH-1\nWM-4711 3 boxes", reading(lines=lines))
+    lines = (("WM-4711", "3", "VE", None, None),)
+    assert _said("WH-1\nWM-4711 3 VE", reading(lines=lines)) == {}
+
+
+def test_a_second_date_in_the_text_is_asked_about():
+    first, second = date.today() + timedelta(days=20), date.today() + timedelta(days=50)
+    text = f"WH-1\nWM-4711 2.000 Stk 9,90 100 Stk\n1.000 am {first:%d.%m.%Y}, 1.000 am {second:%d.%m.%Y}"
+    assert second.isoformat() in _said(text, reading(delivery_date=f"{first:%d.%m.%Y}"))["other_dates"]
+
+
+def test_a_price_just_off_the_agreed_one_is_not_quietly_replaced():
+    for price, asked in (("0,0990", False), ("0,0994", True), ("0,099", False)):
+        said = _said(f"WH-1\nWM-4711 2.000 Stk {price}", reading(lines=(("WM-4711", "2.000", "Stk", price, None),)))
+        assert ("price_mismatch" in said) is asked, price

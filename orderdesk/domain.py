@@ -131,6 +131,7 @@ class DraftLine(BaseModel):
     quantity: Decimal | None = None
     unit_factor: int | None = None
     asked_price: Decimal | None = None  # per piece, from the customer's document
+    price_step: Decimal | None = None  # the smallest step the printed price can show, per piece
     agreed_price: Decimal | None = None  # per piece, from the ERP
     delivery_date: date | None = None
 

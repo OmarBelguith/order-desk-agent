@@ -13,7 +13,13 @@ from .intake import Incoming
 from .matching import key, match_address, match_article, match_customer
 from .parsing import fold, parse_date, parse_number, parse_price_basis, parse_unit
 
-PRICE_TOLERANCE = Decimal("0.005")  # half a percent covers rounding on the customer's side
+PRICE_TOLERANCE = Decimal("0.005")  # half a percent, and only where the printed price is the agreed one with fewer digits
+TERMS = re.compile(r"zahlbar|zahlungs(?:ziel|bedingung|frist)|skonto|rechnung (?:erst|bitte)|vorkasse|payment|payable|\bnet \d+|\d+ days|"
+                   r"cash discount|\binvoice (?:in|at|to|after)|reglement|paiement|payable|escompte|fin de mois|virement")
+LOOSE_BOX = re.compile(r"box|boite|schachtel|kiste|\bcase")  # words that may mean the pack or the carton
+ANY_DATE = re.compile(r"\b20\d\d-\d{1,2}-\d{1,2}\b|\b\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?(?:20\d\d|\d\d)\b|\b\d{1,2}(?:\.|st|nd|rd|th|er)?\s+(?:of\s+)?[a-z]{3,9}\.?,?\s+20\d\d\b|"
+                      r"\b[a-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d\d\b")
+ACCEPTED = "terms:"  # how payment terms a clerk has accepted for a customer are remembered, next to the article numbers
 UNUSUAL_FACTOR = 5  # times the largest quantity this customer has ordered before
 DUPLICATE_DAYS = 14
 NOTE = Severity.NOTE
@@ -67,13 +73,23 @@ def build_draft(read: ReadOrder, incoming: Incoming, erp: ERP, aliases: dict[str
     if not read.lines:
         draft.flag("no_lines", "No order lines were found.")
     articles = erp.articles()
-    known = aliases.get(draft.customer_number or "", {})
+    learned = aliases.get(draft.customer_number or "", {})
+    known = {code: sku for code, sku in learned.items() if not code.startswith(ACCEPTED)}
     for i, line in enumerate(read.lines):
         draft.lines.append(_line(draft, i, line, read.decimal_style, articles, known, today))
     _evidence(draft, read, incoming, articles, known)
+    _left_over(draft, read, incoming, learned, today)
     if draft.customer_number:
         _against_erp(draft, erp, waiting or [], today, origin)
     return draft
+
+
+def _size_shown(read: ReadLine, style: str, line: DraftLine, article) -> bool:
+    """Whether the document itself settles how many pieces are in a box: by saying so, or through a price that only fits one size."""
+    if re.search(rf"\b{article.pack}\b", f"{read.unit} {read.description or ''} {read.price_basis or ''}"):
+        return True
+    price, total = parse_number(read.unit_price, style), parse_number(read.line_total, style)
+    return price is not None and (total is not None or parse_unit(read.price_basis) in ("pack", "carton") or not read.price_basis)
 
 
 def _delivery_date(draft: Draft, text: str | None, today: date, line: int | None) -> date | None:
@@ -120,6 +136,9 @@ def _line(draft: Draft, i: int, read: ReadLine, style: str, articles, aliases: d
             draft.flag("quantity_unreadable", f"{line.quantity} pieces is not a whole number.", i)
         elif a and unit is None and a.pack >= 50 and quantity < a.pack:
             draft.flag("unit_missing", f"{quantity} of what? No unit is given and a pack holds {a.pack}.", i)
+        elif a and unit == "pack" and a.carton != a.pack and LOOSE_BOX.search(fold(read.unit)) and not _size_shown(read, style, line, a):
+            draft.flag("unit_ambiguous", f"“{read.quantity} {read.unit}”: a pack holds {a.pack}, a carton {a.carton}. "
+                       f"I took the pack, {line.quantity:f} pieces.", i)
         elif a and line.quantity % a.pack:
             draft.flag("broken_pack", f"{line.quantity:f} pieces is not a multiple of the pack of {a.pack}.", i, NOTE)
 
@@ -137,6 +156,7 @@ def _line(draft: Draft, i: int, read: ReadLine, style: str, articles, aliases: d
             draft.flag("price_unreadable", f"“{read.price_basis}” does not say how many pieces the price covers.", i)
         else:
             line.asked_price = price / basis
+            line.price_step = Decimal(1).scaleb(price.as_tuple().exponent) / basis
             total = parse_number(read.line_total, style)
             if total is not None and line.quantity is not None:
                 computed = line.quantity * line.asked_price
@@ -148,6 +168,24 @@ def _line(draft: Draft, i: int, read: ReadLine, style: str, articles, aliases: d
     elif line.delivery_date and not draft.delivery_date:
         draft.delivery_date = line.delivery_date
     return line
+
+
+def terms_key(text: str) -> str:
+    return ACCEPTED + key(text)
+
+
+def _left_over(draft: Draft, read: ReadOrder, incoming: Incoming, learned: dict[str, str], today: date) -> None:
+    """What the text says and the prepared order does not carry. Looked for in code, whatever the model made of it."""
+    quoted = " ".join(_squash(x) for x in read.special_instructions)
+    for sentence in re.split(r"\n|(?<=[.!?;])\s+(?=\D)|,\s", incoming.text):
+        sentence = sentence.strip()
+        if TERMS.search(fold(sentence)) and _squash(sentence) not in quoted and terms_key(sentence) not in learned:
+            draft.flag("payment_terms", f"The customer names terms the ERP order does not carry: “{sentence}”")
+    used = {draft.delivery_date, parse_date(read.order_date)} | {line.delivery_date for line in draft.lines}
+    others = sorted({day for text in ANY_DATE.findall(fold(incoming.text)) if (day := parse_date(text)) and day > today and day not in used})
+    if others:
+        draft.flag("other_dates", "The text also names " + ", ".join(d.isoformat() for d in others)
+                   + ". The order carries one date, so check whether it is meant as several deliveries, and how much goes with each.")
 
 
 def _squash(text: str) -> str:
@@ -222,7 +260,7 @@ def _against_erp(draft: Draft, erp: ERP, waiting: list[StoredOrder], today: date
             pass  # flagged already, and nothing to compare with
         elif line.asked_price is None:
             draft.flag("price_absent", f"No price in the document. The agreed price is {line.agreed_price:.4f}.", i, NOTE)
-        elif abs(line.asked_price - line.agreed_price) > line.agreed_price * PRICE_TOLERANCE:
+        elif abs(line.asked_price - line.agreed_price) > min(line.agreed_price * PRICE_TOLERANCE, (line.price_step or 0) / 2):
             draft.flag("price_mismatch", f"The customer writes {line.asked_price:.4f} per piece, "
                        f"the agreed price is {line.agreed_price:.4f}.", i)
         if line.sku in ordered:
