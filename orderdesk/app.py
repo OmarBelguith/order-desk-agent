@@ -241,6 +241,9 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
 
     @app.get("/api/price")
     def price(customer: str, sku: str, quantity: Decimal, who: dict = Depends(user)):
+        clerk = next((c.clerk for c in desk.erps.as_user(desk.reader_login).customers() if c.number == customer), None)
+        if who["role"] == "clerk" and clerk != who["login"]:
+            raise NotAllowed("This is another clerk's customer.")
         return {"price": str(desk.erps.as_user(who["login"]).price(customer, sku, quantity))}
 
     # ---------- scorecard, log, settings ----------

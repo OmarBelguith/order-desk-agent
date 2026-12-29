@@ -50,6 +50,11 @@ def test_a_clerk_sees_only_their_customers(client, send):
     assert {c["clerk"] for c in mara.get("/api/scorecard").json()["customers"]} == {USERS["mara"]["login"]}
 
 
+def test_a_clerk_sees_only_their_customers_prices(client):
+    path = "/api/price?customer=10014&sku=SK-0933-0840-ZN&quantity=100"
+    assert [client(who).get(path).status_code for who in ("jonas", "mara", "petra")] == [200, 403, 200]
+
+
 def test_the_log_is_for_managers_and_auditors(client, send):
     send()
     assert client("jonas").get("/api/log").status_code == client("jonas").get("/api/log.jsonl").status_code == 403
