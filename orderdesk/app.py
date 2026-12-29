@@ -13,7 +13,6 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import date
 from decimal import Decimal
-from functools import lru_cache
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
@@ -30,7 +29,7 @@ from .erp.memory import MemoryErps
 from .erp.odoo import OdooErps
 from .erp.sap import SapErps, SapSettings
 from .gateway import Gateway
-from .intake import MAX_BYTES, UnreadableDocument, open_file
+from .intake import MAX_BYTES, UnreadableDocument, reopened
 from .store import Store
 
 STATIC = Path(__file__).parent / "web" / "static"
@@ -99,12 +98,6 @@ def desk_from_environment() -> Desk:
             if code not in known:
                 store.learn_alias(c["number"], code, sku, "import")
     return Desk(store, erps, Gateway(env.get("ORDERDESK_MODEL", "anthropic/claude-haiku-5.5"), store), catalog.READER["login"])
-
-
-@lru_cache(maxsize=64)
-def _opened(name: str, content: bytes, sender: str):
-    """Looking at an order asks for its file and every page of it, and drawing a page is slow."""
-    return open_file(name, content, sender)
 
 
 def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: bool | None = None, public: bool = False,
@@ -197,7 +190,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
         row = visible(order_id, who)
         name, content = desk.store.file(order_id)
         try:
-            incoming = _opened(name, content, row["sender"])
+            incoming = reopened(name, content, row["sender"])
             parts = [{"name": p.name, "text": p.text, "pages": len(p.images)} for p in incoming.parts]
         except UnreadableDocument:
             parts = []
@@ -210,7 +203,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
     def get_page(order_id: int, part: int, page: int, who: dict = Depends(user)):
         row = visible(order_id, who)
         name, content = desk.store.file(order_id)
-        images = _opened(name, content, row["sender"]).parts
+        images = reopened(name, content, row["sender"]).parts
         if not 0 <= part < len(images) or not 0 <= page < len(images[part].images):
             raise HTTPException(404, "There is no such page.")
         return Response(images[part].images[page], media_type="image/png")

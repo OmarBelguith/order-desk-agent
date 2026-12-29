@@ -25,7 +25,7 @@ from .checks import build_draft
 from .domain import Draft, OrderLine, ReadOrder, SalesOrder, Severity, StoredOrder
 from .erp.base import ERPDenied, ERPError, Erps, ERPUnavailable
 from .gateway import CapReached, Gateway, ModelUnavailable
-from .intake import UnreadableDocument, open_file
+from .intake import UnreadableDocument, reopened
 from .masking import Masker
 from .matching import key
 from .reader import PROMPT_VERSION, ReadFailed, read_order
@@ -60,7 +60,7 @@ class Desk:
     # ---------- receiving ----------
 
     def receive(self, name: str, content: bytes, sender: str = "", by: str = "inbox", wait: bool = False) -> tuple[int, bool]:
-        incoming = open_file(name, content, sender)
+        incoming = reopened(name, content, sender)
         order_id, new = self.store.add_order(name, content, incoming.sender, incoming.subject, incoming.message_id)
         if new:
             self.store.write_log(by, "received", order_id, file=name, sender=incoming.sender)
@@ -116,7 +116,7 @@ class Desk:
         reader = self.erps.as_user(self.reader_login)
 
         with self._step(order_id, "arrive") as say:
-            incoming = open_file(name, content, row["sender"])
+            incoming = reopened(name, content, row["sender"])
             say(", ".join(f"{p.name} ({'image' if p.images else 'text'})" for p in incoming.parts) or "nothing inside")
 
         with self._step(order_id, "read") as say:

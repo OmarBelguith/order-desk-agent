@@ -10,7 +10,8 @@ after the model runs live.
 
 A free host may stop the server or start a second one at any moment, and the copies are gone or elsewhere then. So the
 browser keeps the list of what its visitor did. When the server does not know a visitor in the state the browser
-expects, it says so, the browser sends the list, and the server does it all again on a fresh copy. Clock, samples and
+expects, it says so (428), and the browser sends the request again together with the list. The server first does
+everything on the list again on a fresh copy. One request carries it all, because the next may reach another server. Clock, samples and
 answers are fixed, so the result is the same to the last hash in the log.
 """
 
@@ -55,6 +56,7 @@ COPIES = 100  # visitors kept at once; the longest idle one goes first and comes
 ACTIONS = 80  # what one visitor can do before starting over
 BODY = 64 * 1024
 SECRET = "nothing to protect: everybody may pick everybody in the demo"
+AGAIN = "/api/demo/again"
 VISITOR = re.compile(r"[0-9a-f]{32}")
 REPLAYABLE = re.compile(r"/api/(samples/[a-z-]+|orders/\d+/(approve|reject|retry|settle|report)|customers/\d+/mode|match-shadow|budget)")
 
@@ -155,7 +157,7 @@ class Copy:
         self.desk = Desk(self.store, demo.erps.copy(), demo.recorded.for_store(self.store), catalog.READER["login"], workers=0, today=lambda: TODAY)
         self.app = create_app(self.desk, demo=True, public=True, secret=SECRET, sample=demo.sample)
         self.lock = asyncio.Lock()
-        self.state, self.actions = "", 0
+        self.state, self.actions, self.users, self.gone = "", 0, 0, False
 
     def did(self, path: str, body: bytes) -> None:
         """Note one successful action. `state` names everything done so far, in order."""
@@ -165,8 +167,9 @@ class Copy:
     def tick(self) -> None:
         self.clock.at = OPENS + timedelta(minutes=2 * self.actions)
 
-    def close(self) -> None:
-        self.store.engine.dispose()
+    def close_if_done(self) -> None:
+        if self.gone and not self.users:
+            self.store.engine.dispose()
 
 
 class PublicDemo:
@@ -200,88 +203,101 @@ class PublicDemo:
         visitor, state = (headers.get(f"x-demo-{k}".encode(), b"").decode("latin-1") for k in ("visitor", "state"))
         if not VISITOR.fullmatch(visitor):
             return await _say(400, "Open the demo's start page first.")(scope, receive, send)
-        body = await _body(receive, BODY * 4 if path == "/api/demo/restore" else BODY)
+        body = await _body(receive, BODY * 4 if path == AGAIN else BODY)
         if body is None:
             return await _say(413, "That is too long for the demo.")(scope, receive, send)
-        if path == "/api/demo/restore":
-            return await (await self.restore(visitor, body))(scope, receive, send)
-        copy = self.copies.get(visitor)
-        if copy is None and not state:
-            copy = await self.fresh(visitor)
-        if copy is None:
-            return await _lost(scope, receive, send)
-        async with copy.lock:
-            if copy.state != state or self.copies.get(visitor) is not copy:  # it may have been replaced while this request waited
-                return await _lost(scope, receive, send)
-            self.copies.move_to_end(visitor)
-            acts = scope["method"] == "POST" and path != "/api/session"
-            if acts and copy.actions >= ACTIONS:
-                return await _say(429, "You have tried a lot in this copy. Choose “Start over” for a fresh one.")(scope, receive, send)
-            copy.tick()
+        if path == AGAIN:
+            try:
+                did, method, target, body = _unpack(body)
+            except (ValueError, KeyError, TypeError):
+                return await _say(422, "This is not a list of actions.")(scope, receive, send)
+            copy = await self.rebuild(did)
+            if copy is None:
+                return await _say(410, "This copy is from an older version of the demo.")(scope, receive, send)
+            self.keep(visitor, copy)
+            state, (path, _, query) = copy.state, target.partition("?")
+            scope = scope | {"method": method, "path": path, "raw_path": path.encode(), "query_string": query.encode()}
+        else:
+            copy = self.copies.get(visitor)
+            if copy is None and not state:
+                copy = await run_in_threadpool(Copy, self)
+                copy = self.copies.get(visitor) or self.keep(visitor, copy)  # a page asks for several things at once
+            if copy is None:
+                return await _say(428, "The server has to rebuild your copy first.")(scope, receive, send)
+        copy.users += 1
+        try:
+            async with copy.lock:
+                await self.run(copy, state, scope, body, receive, send)
+        finally:
+            copy.users -= 1
+            copy.close_if_done()
 
-            given = False
+    async def run(self, copy: Copy, state: str, scope, body: bytes, receive, send) -> None:
+        if copy.state != state:
+            return await _say(428, "The server has to rebuild your copy first.")(scope, receive, send)
+        path = scope["path"]
+        acts = scope["method"] == "POST" and path != "/api/session"
+        if acts and copy.actions >= ACTIONS:
+            return await _say(429, "You have tried a lot in this copy. Choose “Start over” for a fresh one.")(scope, receive, send)
+        copy.tick()
+        given = False
 
-            async def replay_body():
-                nonlocal given
-                if given:
-                    return await receive()  # from here on only the news that the visitor has gone
-                given = True
-                return {"type": "http.request", "body": body, "more_body": False}
+        async def replay_body():
+            nonlocal given
+            if given:
+                return await receive()  # from here on only the news that the visitor has gone
+            given = True
+            return {"type": "http.request", "body": body, "more_body": False}
 
-            async def note(message):
-                if message["type"] == "http.response.start" and acts:
-                    if message["status"] < 400:
-                        copy.did(path, body)
-                    message["headers"] = [*message["headers"], (b"x-demo-state", copy.state.encode())]
-                await send(message)
-            await copy.app(scope, replay_body, note)
+        async def note(message):
+            if message["type"] == "http.response.start" and acts:
+                if message["status"] < 400:
+                    copy.did(path, body)
+                message["headers"] = [*message["headers"], (b"x-demo-state", copy.state.encode())]
+            await send(message)
+        await copy.app(scope, replay_body, note)
 
-    async def fresh(self, visitor: str) -> Copy:
-        copy = await run_in_threadpool(Copy, self)
-        if there := self.copies.get(visitor):  # a page asks for several things at once, and another request was faster
-            copy.close()
-            return there
-        await self.keep(visitor, copy)
-        return copy
-
-    async def keep(self, visitor: str, copy: Copy) -> None:
+    def keep(self, visitor: str, copy: Copy) -> Copy:
         gone = [self.copies.pop(visitor, None)]
         self.copies[visitor] = copy
         while len(self.copies) > self.most:
             gone.append(self.copies.popitem(last=False)[1])
         for old in filter(None, gone):
-            async with old.lock:  # let a running request finish
-                old.close()
+            old.gone = True
+            old.close_if_done()
+        return copy
 
-    async def restore(self, visitor: str, body: bytes) -> JSONResponse:
-        """Do again what this visitor did before. Runs through the same endpoints, so it can do nothing a visitor cannot."""
-        try:
-            did = json.loads(body)["did"]
-            actions = [(str(a["login"]), str(a["path"]), str(a["body"]).encode()) for a in did]
-        except (ValueError, KeyError, TypeError):
-            return _say(422, "This is not a list of actions.")
-        if len(actions) > ACTIONS or not all(REPLAYABLE.fullmatch(path) for _, path, _ in actions):
-            return _say(422, "This is not a list of actions.")
+    async def rebuild(self, did: list[tuple[str, str, bytes]]) -> Copy | None:
+        """Do again what a visitor did before. Runs through the same endpoints, so it can do nothing a visitor cannot."""
         async with self.replays:
             copy = await run_in_threadpool(Copy, self)
             async with httpx.AsyncClient(transport=httpx.ASGITransport(copy.app), base_url="http://demo") as client:
-                for login, path, content in actions:
+                for login, path, content in did:
                     copy.tick()
                     r = await client.post(path, content=content, headers={"content-type": "application/json",
                                                                           "cookie": f"orderdesk={Sessions(SECRET).issue(login)}"})
                     if r.status_code >= 400:
-                        copy.close()
-                        return _say(409, "This copy is from an older version of the demo.")
+                        copy.gone = True
+                        copy.close_if_done()
+                        return None
                     copy.did(path, content)
-        await self.keep(visitor, copy)
-        return JSONResponse({"state": copy.state})
+        return copy
+
+
+def _unpack(body: bytes) -> tuple[list[tuple[str, str, bytes]], str, str, bytes]:
+    """What the visitor did so far, and the request that found no copy."""
+    data = json.loads(body)
+    did = [(str(a["login"]), str(a["path"]), str(a["body"]).encode()) for a in data["did"]]
+    method, path = data["method"], str(data["path"])
+    if len(did) > ACTIONS or not all(REPLAYABLE.fullmatch(p) for _, p, _ in did):
+        raise ValueError
+    if method not in ("GET", "POST", "DELETE") or not path.startswith("/api/") or path.startswith("/api/demo"):
+        raise ValueError
+    return did, method, path, (data.get("body") or "").encode()
 
 
 def _say(status: int, text: str) -> JSONResponse:
     return JSONResponse({"detail": text}, status, headers={"Cache-Control": "no-store"})
-
-
-_lost = JSONResponse({"detail": "The server has to rebuild your copy first."}, 410, headers={"Cache-Control": "no-store"})
 
 
 async def _body(receive, most: int) -> bytes | None:

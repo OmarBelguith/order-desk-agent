@@ -27,21 +27,19 @@ const copy = {
     const mine = this.read(), state = response.headers.get("X-Demo-State");
     if (response.ok && state) this.write({ ...mine, state, did: [...mine.did, { login: me.login, path, body }] });
   },
-  rebuild() {
-    return (this.running ??= (async () => {
-      const mine = this.read();
-      const response = await fetch("/api/demo/restore", { method: "POST", headers: this.headers(), body: JSON.stringify({ did: mine.did }) });
-      if (response.ok) this.write({ ...mine, state: (await response.json()).state });
-      else { this.fresh(); toast("The demo was updated, so you start with a fresh copy."); }
-    })().finally(() => (this.running = null)));
-  },
 };
 
 async function call(path, options = {}) {
-  const send = () => fetch(path, { ...options, headers: { ...options.headers, ...(about.public ? copy.headers() : {}) } });
-  let response = await send();
-  for (let i = 0; i < 2 && about.public && response.status === 410; i++) { await copy.rebuild(); response = await send(); }
-  return response;
+  const send = (to, more) => fetch(to, { ...more, headers: { ...more.headers, ...(about.public ? copy.headers() : {}) } });
+  let response = await send(path, options);
+  if (!about.public || response.status !== 428) return response;
+  // This server does not have the copy as it was left: send what was done so far along with the request.
+  const all = { did: copy.read().did, method: options.method || "GET", path, body: options.body };
+  response = await send("/api/demo/again", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(all) });
+  if (response.status !== 410) return response;
+  copy.fresh();
+  toast("The demo was updated, so you start with a fresh copy.");
+  return send(path, options);
 }
 
 async function api(path, body, method) {

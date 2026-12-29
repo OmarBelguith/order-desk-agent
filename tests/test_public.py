@@ -35,13 +35,15 @@ class Browser:
         return self.http.request(method, path, content=content, headers={
             "X-Demo-Visitor": self.visitor, "X-Demo-State": self.state, "Content-Type": "application/json"})
 
+    def again(self, did, method="GET", path="/api/me", body=None):
+        return self.raw("POST", "/api/demo/again", json.dumps({"did": did, "method": method, "path": path, "body": body}))
+
     def call(self, method, path, body=None):
         content = None if body is None else json.dumps(body)
         r = self.raw(method, path, content)
-        if r.status_code == 410:
+        if r.status_code == 428:
             self.rebuilt += 1
-            self.state = self.raw("POST", "/api/demo/restore", json.dumps({"did": self.did})).json()["state"]
-            r = self.raw(method, path, content)
+            r = self.again(self.did, method, path, content)
         if r.is_success and r.headers.get("x-demo-state"):
             self.state = r.headers["x-demo-state"]
             self.did.append({"login": self.login, "path": path, "body": content})
@@ -115,6 +117,21 @@ def test_a_copy_in_another_state_is_rebuilt_not_used(snapshot):
     assert browser.rebuilt == 2
 
 
+def test_every_request_may_reach_another_server(snapshot):
+    servers = [TestClient(PublicDemo(snapshot)) for _ in range(3)]
+    browser = Browser(PublicDemo(snapshot), "a")
+    cookies = browser.http.cookies
+    for i, name in enumerate(["clean-pdf", "trick", "crooked-scan", "no-number"]):
+        browser.http = servers[i % 3]
+        browser.http.cookies = cookies
+        order_id = browser.send(name)
+        browser.http = servers[(i + 1) % 3]
+        browser.http.cookies = cookies
+        assert browser.get(f"/api/orders/{order_id}")["status"] == WANTED[name][0]
+    browser.http = servers[0]
+    assert len(browser.get("/api/orders")) == len(browser.did) + 41 and browser.get("/api/log")["broken_at"] is None
+
+
 def test_the_longest_idle_copy_makes_room(snapshot):
     demo = PublicDemo(snapshot, copies=2)
     browsers = [Browser(demo, letter) for letter in "abc"]
@@ -144,10 +161,11 @@ def test_a_visitor_can_do_nothing_beyond_the_demo(snapshot):
     assert browser.http.get("/api/orders").status_code == 400  # without a copy of one's own
     for did in ([{"login": PETRA, "path": "/api/orders", "body": "{}"}], [{"login": PETRA, "path": "/api/samples/trick/../../x", "body": "{}"}],
                 [{"login": PETRA, "path": "/api/samples/trick", "body": "{}"}] * (ACTIONS + 1), [1], "x"):
-        assert browser.raw("POST", "/api/demo/restore", json.dumps({"did": did})).status_code == 422
+        assert browser.again(did).status_code == 422
     # what the interface refuses is refused when it is done again, too
-    assert browser.raw("POST", "/api/demo/restore", json.dumps(
-        {"did": [{"login": JONAS, "path": "/api/customers/30012/mode", "body": '{"mode": "auto"}'}]})).status_code == 409
+    assert browser.again([{"login": JONAS, "path": "/api/customers/30012/mode", "body": '{"mode": "auto"}'}]).status_code == 410
+    for method, path in (("GET", "/"), ("POST", "/api/demo/again"), ("PUT", "/api/orders")):
+        assert browser.again([], method, path).status_code == 422
 
 
 def test_one_visitor_cannot_go_on_for_ever(snapshot):
