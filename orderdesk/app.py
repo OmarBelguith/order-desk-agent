@@ -26,6 +26,7 @@ from .domain import SalesOrder
 from .erp.base import ERPDenied, ERPError
 from .erp.memory import MemoryErps
 from .erp.odoo import OdooErps
+from .erp.sap import SapErps, SapSettings
 from .gateway import Gateway
 from .intake import MAX_BYTES, UnreadableDocument, open_file
 from .store import Store
@@ -86,6 +87,8 @@ def desk_from_environment() -> Desk:
     if env.get("ORDERDESK_ERP", "memory") == "odoo":
         keys = json.loads(Path(env.get("ORDERDESK_ERP_KEYS", "erp-keys.json")).read_text())
         erps = OdooErps(env.get("ORDERDESK_ODOO_URL", "http://localhost:8069"), env.get("ORDERDESK_ODOO_DB", "kranich"), keys)
+    elif env.get("ORDERDESK_ERP") == "sap":
+        erps = SapErps(SapSettings.model_validate_json(Path(env.get("ORDERDESK_SAP", "sap.json")).read_text()))
     else:
         erps = MemoryErps()
     for c in catalog.CUSTOMERS:  # the customer numbers the clerks have collected over the years

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Protocol
+from typing import NamedTuple, Protocol
 
-from ..domain import Article, Customer, SalesOrder, StoredOrder
+from ..domain import Article, Customer, OrderLine, SalesOrder, StoredOrder
 
 
 class ERPError(RuntimeError):
@@ -20,6 +20,12 @@ class ERPUnavailable(ERPError):
     """No usable answer. After a write, this means the outcome is unknown."""
 
 
+class Credit(NamedTuple):
+    limit: Decimal | None  # None: no limit
+    used: Decimal
+    passed: bool | None = None  # the ERP's own verdict on these lines, which outranks the figures; None: it gave none
+
+
 class ERP(Protocol):
     """One connection, opened with one person's own credentials."""
 
@@ -30,7 +36,7 @@ class ERP(Protocol):
     def articles(self) -> list[Article]: ...
     def price(self, customer_number: str, sku: str, quantity: Decimal) -> Decimal: ...
     def stock(self, sku: str) -> Decimal: ...
-    def credit(self, customer_number: str) -> tuple[Decimal | None, Decimal]: ...  # limit (None: no limit), in use
+    def credit(self, customer_number: str, lines: list[OrderLine]) -> Credit: ...
     def orders(self, customer_number: str, days: int = 365) -> list[StoredOrder]: ...
     def find_by_origin(self, origin: str) -> StoredOrder | None: ...
 

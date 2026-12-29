@@ -40,7 +40,7 @@ def test_odoo_and_the_memory_erp_tell_the_same_story(odoo):
     for c in b.customers():
         assert theirs[c.number].model_dump(exclude={"contacts"}) == c.model_dump(exclude={"contacts"})
         assert set(theirs[c.number].contacts) == set(c.contacts)
-        assert a.credit(c.number)[0] == b.credit(c.number)[0]
+        assert a.credit(c.number, []).limit == b.credit(c.number, []).limit
         for x in b.articles():
             assert a.price(c.number, x.sku, D(1)) == b.price(c.number, x.sku, D(1)), (c.number, x.sku)
     assert all(a.stock(x.sku) == b.stock(x.sku) for x in b.articles())

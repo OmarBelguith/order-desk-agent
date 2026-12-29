@@ -22,8 +22,11 @@ from pathlib import Path
 
 from orderdesk.checks import build_draft
 from orderdesk.demo.catalog import CUSTOMERS, READER
+from orderdesk.demo.sap import SapStandIn, serving, settings
 from orderdesk.domain import Draft, ReadOrder, Severity
+from orderdesk.erp.base import Erps
 from orderdesk.erp.memory import MemoryErps
+from orderdesk.erp.sap import SapErps, SapSettings
 from orderdesk.gateway import CapReached, Gateway, Reply
 from orderdesk.intake import open_file
 from orderdesk.masking import Masker
@@ -122,10 +125,10 @@ def judge(answer: dict, read: ReadOrder | None, draft: Draft | None) -> dict:
     return {"outcome": outcome, "fields": fields, "wrong": wrong, "flags": flags}
 
 
-def run(model: str, split: str, live: bool, max_usd: float) -> dict:
+def run(model: str, split: str, live: bool, max_usd: float, erps: Erps | None = None) -> dict:
     cases = [c for c in json.loads((HERE / "answers.json").read_text()) if split in ("all", c["split"])]
     recorder = Recorder(model, live, max_usd)
-    reader = MemoryErps(TODAY).as_user(READER["login"])
+    reader = (erps or MemoryErps(TODAY)).as_user(READER["login"])
     aliases = {c["number"]: c["aliases"] for c in CUSTOMERS}
     contacts = [n for c in CUSTOMERS for n in c["contacts"]]
 
@@ -176,8 +179,13 @@ def main() -> None:
     p.add_argument("--max-usd", type=float, default=0.10)
     p.add_argument("--check", action="store_true", help="fail if the result differs from the committed one")
     p.add_argument("--quiet", action="store_true")
+    p.add_argument("--erp", choices=["memory", "sap"], default="memory", help="sap: go through the SAP connector and its stand-in")
     a = p.parse_args()
-    result = run(a.model, a.split, a.live, a.max_usd)
+    if a.erp == "sap":
+        with serving(SapStandIn(TODAY)) as (_, url):
+            result = run(a.model, a.split, a.live, a.max_usd, SapErps(SapSettings(**settings(url))))
+    else:
+        result = run(a.model, a.split, a.live, a.max_usd)
     if not a.quiet:
         for r in result["cases"]:
             if r["outcome"] not in ("right, untouched", "asked, right reason", "right, no order") or r["wrong"]:

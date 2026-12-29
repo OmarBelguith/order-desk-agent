@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from ..demo import catalog
 from ..domain import Article, Customer, OrderLine, SalesOrder, StoredOrder
-from .base import ERPDenied, ERPError
+from .base import Credit, ERPDenied, ERPError
 
 
 class MemoryErps:
@@ -55,11 +55,11 @@ class MemoryERP:
     def stock(self, sku: str) -> Decimal:
         return self._s.stock[sku]
 
-    def credit(self, customer_number: str) -> tuple[Decimal | None, Decimal]:
+    def credit(self, customer_number: str, lines: list[OrderLine]) -> Credit:
         raw = self._s.raw[customer_number]
         cutoff = self._s.today - timedelta(days=30)
         fresh = [o for o in self._s.stored if o.customer_number == customer_number and o.created_on >= cutoff]
-        return raw["credit_limit"], raw["open_balance"] + sum((o.total() for o in fresh), Decimal(0))
+        return Credit(raw["credit_limit"], raw["open_balance"] + sum((o.total() for o in fresh), Decimal(0)))
 
     def orders(self, customer_number: str, days: int = 365) -> list[StoredOrder]:
         cutoff = self._s.today - timedelta(days=days)
