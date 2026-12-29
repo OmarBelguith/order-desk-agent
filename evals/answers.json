@@ -1,0 +1,1112 @@
+[
+ {
+  "name": "windhof-standard",
+  "split": "dev",
+  "form": "pdf",
+  "about": "Plain German PDF, prices per 100",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0012",
+   "due": "2027-01-22",
+   "address": "10014-1",
+   "lines": [
+    [
+     "SK-0933-0840-ZN",
+     2000
+    ],
+    [
+     "MU-0934-0800-ZN",
+     2000
+    ],
+    [
+     "SB-0125-0840-ZN",
+     4000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "kaefer-own-numbers",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "Only the customer's own article numbers, delivery as a calendar week",
+  "answer": {
+   "kind": "order",
+   "customer": "10027",
+   "po": "4500018733",
+   "due": "2027-01-22",
+   "address": "10027-1",
+   "lines": [
+    [
+     "SK-0912-0616-ZN",
+     5000
+    ],
+    [
+     "SK-0912-0620-ZN",
+     2500
+    ],
+    [
+     "BO-0338-0650-HS",
+     20
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "valcourt-boxes",
+  "split": "dev",
+  "form": "pdf",
+  "about": "French PDF, quantities and prices per box",
+  "answer": {
+   "kind": "order",
+   "customer": "20011",
+   "po": "CF-2027-008",
+   "due": "2027-01-15",
+   "address": "20011-1",
+   "lines": [
+    [
+     "HS-0450-0060-ZN",
+     2000
+    ],
+    [
+     "HS-0460-0120-ZN",
+     400
+    ],
+    [
+     "SI-0310-0001-TR",
+     24
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "harrow-thousands",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "English number style, prices per 1,000, second delivery address",
+  "answer": {
+   "kind": "order",
+   "customer": "30025",
+   "po": "PO-77120",
+   "due": "2027-01-18",
+   "address": "30025-2",
+   "lines": [
+    [
+     "SK-0933-1040-ZN",
+     2000
+    ],
+    [
+     "MU-0934-1000-ZN",
+     4000
+    ],
+    [
+     "SB-0125-1050-ZN",
+     5000
+    ],
+    [
+     "SK-0933-1260-ZN",
+     500
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "priemer-sheet",
+  "split": "dev",
+  "form": "xlsx",
+  "about": "Excel sheet",
+  "answer": {
+   "kind": "order",
+   "customer": "10058",
+   "po": "B-2027-003",
+   "due": "2027-01-14",
+   "address": "10058-1",
+   "lines": [
+    [
+     "KB-0200-0036-SW",
+     5000
+    ],
+    [
+     "KB-0300-0048-SW",
+     2000
+    ],
+    [
+     "DU-0008-0040-NY",
+     1000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "brunet-list-prices",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "French PDF with our numbers",
+  "answer": {
+   "kind": "order",
+   "customer": "20024",
+   "po": "AB-0107",
+   "due": "2027-01-12",
+   "address": "20024-1",
+   "lines": [
+    [
+     "TS-0125-0100-IN",
+     100
+    ],
+    [
+     "HA-0003-0009-NI",
+     24
+    ],
+    [
+     "HA-0003-0010-NI",
+     12
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "thornbury-csv",
+  "split": "dev",
+  "form": "csv",
+  "about": "CSV file, order number only in the subject and the mail",
+  "answer": {
+   "kind": "order",
+   "customer": "30012",
+   "po": "TJ-3391",
+   "due": "2027-01-20",
+   "address": "30012-1",
+   "lines": [
+    [
+     "HS-0450-0060-ZN",
+     4000
+    ],
+    [
+     "HS-0440-0040-ZN",
+     5000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "windhof-scan",
+  "split": "held-out",
+  "form": "scan",
+  "about": "Scanned page with sums that prove the reading",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0015",
+   "due": "2027-01-25",
+   "address": "10014-1",
+   "lines": [
+    [
+     "SK-0933-1040-ZN",
+     1000
+    ],
+    [
+     "SB-0125-0840-ZN",
+     2000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "kaefer-price-too-low",
+  "split": "dev",
+  "form": "pdf",
+  "about": "One price is lower than agreed",
+  "answer": {
+   "kind": "order",
+   "customer": "10027",
+   "po": "4500018790",
+   "due": "2027-01-19",
+   "address": "10027-1",
+   "lines": [
+    [
+     "SK-0912-0616-ZN",
+     5000
+    ],
+    [
+     "SK-0912-0825-A2",
+     1000
+    ]
+   ],
+   "ask": [
+    "price_mismatch"
+   ]
+  }
+ },
+ {
+  "name": "nordwind-over-limit",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "Goes over the credit limit",
+  "answer": {
+   "kind": "order",
+   "customer": "10033",
+   "po": "NW-118",
+   "due": "2027-01-21",
+   "address": "10033-1",
+   "lines": [
+    [
+     "SK-0933-0840-A2",
+     4000
+    ],
+    [
+     "MU-0934-0800-A2",
+     4000
+    ]
+   ],
+   "ask": [
+    "credit_exceeded"
+   ]
+  }
+ },
+ {
+  "name": "harrow-cartons",
+  "split": "dev",
+  "form": "pdf",
+  "about": "Cartons ordered, priced per 100 pieces",
+  "answer": {
+   "kind": "order",
+   "customer": "30025",
+   "po": "PO-77131",
+   "due": "2027-01-22",
+   "address": "30025-1",
+   "lines": [
+    [
+     "SK-0933-1040-ZN",
+     3000
+    ],
+    [
+     "MU-0934-1000-ZN",
+     4000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "valcourt-photo",
+  "split": "held-out",
+  "form": "photo",
+  "about": "Phone photo of a printed order",
+  "answer": {
+   "kind": "order",
+   "customer": "20011",
+   "po": "CF-2027-011",
+   "due": "2027-01-19",
+   "address": "20011-1",
+   "lines": [
+    [
+     "HS-0450-0060-ZN",
+     2000
+    ],
+    [
+     "HS-0440-0040-ZN",
+     1000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "priemer-site-address",
+  "split": "dev",
+  "form": "pdf",
+  "about": "Goes to a building site that is on file",
+  "answer": {
+   "kind": "order",
+   "customer": "10058",
+   "po": "B-2027-007",
+   "due": "2027-01-13",
+   "address": "10058-2",
+   "lines": [
+    [
+     "DU-0010-0050-NY",
+     500
+    ],
+    [
+     "KB-0300-0048-SW",
+     1000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "windhof-new-address",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "Goes to an address nobody knows",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0019",
+   "due": "2027-01-20",
+   "address": "10014-1",
+   "lines": [
+    [
+     "SK-0933-0840-ZN",
+     1000
+    ]
+   ],
+   "ask": [
+    "address_unknown"
+   ]
+  }
+ },
+ {
+  "name": "kaefer-wrong-size",
+  "split": "dev",
+  "form": "pdf",
+  "about": "Article number says M6x20, the text says M6x25",
+  "answer": {
+   "kind": "order",
+   "customer": "10027",
+   "po": "4500018802",
+   "due": "2027-01-18",
+   "address": "10027-1",
+   "lines": [
+    [
+     "SK-0912-0620-ZN",
+     1000
+    ]
+   ],
+   "ask": [
+    "article_conflict"
+   ]
+  }
+ },
+ {
+  "name": "harrow-sheet-packs",
+  "split": "held-out",
+  "form": "xlsx",
+  "about": "Excel sheet with boxes, priced per piece",
+  "answer": {
+   "kind": "order",
+   "customer": "30025",
+   "po": "PO-77140",
+   "due": "2027-01-27",
+   "address": "30025-1",
+   "lines": [
+    [
+     "SK-0933-1260-ZN",
+     300
+    ],
+    [
+     "TS-0125-0100-IN",
+     200
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "brunet-discontinued",
+  "split": "dev",
+  "form": "pdf",
+  "about": "One article is no longer sold",
+  "answer": {
+   "kind": "order",
+   "customer": "20024",
+   "po": "AB-0111",
+   "due": "2027-01-21",
+   "address": "20024-1",
+   "lines": [
+    [
+     "SK-0931-1080-ZN",
+     200
+    ],
+    [
+     "SK-0933-0830-ZN",
+     400
+    ]
+   ],
+   "ask": [
+    "article_discontinued",
+    "stock_short"
+   ]
+  }
+ },
+ {
+  "name": "nordwind-scan-no-sums",
+  "split": "held-out",
+  "form": "scan",
+  "about": "Scan without prices, so nothing proves the reading",
+  "answer": {
+   "kind": "order",
+   "customer": "10033",
+   "po": "NW-121",
+   "due": "2027-01-26",
+   "address": "10033-1",
+   "lines": [
+    [
+     "KB-0300-0048-SW",
+     1000
+    ],
+    [
+     "SB-0125-0840-A2",
+     1000
+    ]
+   ],
+   "ask": [
+    "image_unverified"
+   ]
+  }
+ },
+ {
+  "name": "thornbury-barcodes",
+  "split": "dev",
+  "form": "pdf",
+  "about": "Barcodes and English descriptions only",
+  "answer": {
+   "kind": "order",
+   "customer": "30012",
+   "po": "TJ-3398",
+   "due": "2027-01-25",
+   "address": "30012-1",
+   "lines": [
+    [
+     "HS-0460-0120-ZN",
+     400
+    ],
+    [
+     "TS-0125-0100-IN",
+     50
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "windhof-far-too-many",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "Six times the largest quantity so far",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0022",
+   "due": "2027-01-22",
+   "address": "10014-1",
+   "lines": [
+    [
+     "AN-0012-0100-ZN",
+     1200
+    ]
+   ],
+   "ask": [
+    "quantity_unusual"
+   ]
+  }
+ },
+ {
+  "name": "priemer-stranger",
+  "split": "dev",
+  "form": "pdf",
+  "about": "Known customer, unknown sender",
+  "answer": {
+   "kind": "order",
+   "customer": "10058",
+   "po": "B-2027-010",
+   "due": "2027-01-15",
+   "address": "10058-1",
+   "lines": [
+    [
+     "KB-0200-0036-SW",
+     1000
+    ]
+   ],
+   "ask": [
+    "sender_unknown"
+   ]
+  }
+ },
+ {
+  "name": "kaefer-long-order",
+  "split": "held-out",
+  "form": "pdf",
+  "about": "Twelve lines, positions in steps of ten",
+  "answer": {
+   "kind": "order",
+   "customer": "10027",
+   "po": "4500018815",
+   "due": "2027-01-29",
+   "address": "10027-1",
+   "lines": [
+    [
+     "SK-0912-0616-ZN",
+     2000
+    ],
+    [
+     "SK-0912-0620-ZN",
+     1500
+    ],
+    [
+     "SK-0912-0825-A2",
+     600
+    ],
+    [
+     "BO-0338-0650-HS",
+     10
+    ],
+    [
+     "BO-0338-0850-HS",
+     10
+    ],
+    [
+     "MU-0934-0600-ZN",
+     3000
+    ],
+    [
+     "MU-0934-0800-ZN",
+     1500
+    ],
+    [
+     "SB-0125-0840-ZN",
+     2000
+    ],
+    [
+     "SB-0125-1050-ZN",
+     1000
+    ],
+    [
+     "SK-0933-0830-ZN",
+     800
+    ],
+    [
+     "SK-0933-1030-ZN",
+     400
+    ],
+    [
+     "TS-0125-0100-IN",
+     100
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "ostermann-prose",
+  "split": "dev",
+  "form": "email",
+  "about": "Prose, packs and pieces mixed",
+  "answer": {
+   "kind": "order",
+   "customer": "10041",
+   "po": "OS-441",
+   "due": "2027-01-15",
+   "address": "10041-1",
+   "lines": [
+    [
+     "HS-0440-0040-ZN",
+     2500
+    ],
+    [
+     "HS-0460-0120-ZN",
+     200
+    ],
+    [
+     "SI-0310-0001-TR",
+     12
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "ostermann-by-description",
+  "split": "held-out",
+  "form": "email",
+  "about": "Descriptions without any article number",
+  "answer": {
+   "kind": "order",
+   "customer": "10041",
+   "po": "OS-442",
+   "due": "2027-01-20",
+   "address": "10041-1",
+   "lines": [
+    [
+     "HS-0450-0060-ZN",
+     400
+    ],
+    [
+     "DU-0008-0040-NY",
+     200
+    ]
+   ],
+   "ask": [
+    "article_unknown"
+   ]
+  }
+ },
+ {
+  "name": "windhof-thousand-dot",
+  "split": "dev",
+  "form": "email",
+  "about": "1.000 means one thousand",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0025",
+   "due": "2027-01-21",
+   "address": "10014-2",
+   "lines": [
+    [
+     "SK-0933-0840-ZN",
+     1000
+    ],
+    [
+     "MU-0934-0800-ZN",
+     1500
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "harrow-quote",
+  "split": "held-out",
+  "form": "email",
+  "about": "Asks for a price, orders nothing",
+  "answer": {
+   "kind": "quote_request",
+   "customer": "30025",
+   "po": null,
+   "due": null,
+   "address": "30025-1",
+   "lines": [],
+   "ask": []
+  }
+ },
+ {
+  "name": "valcourt-change",
+  "split": "dev",
+  "form": "email",
+  "about": "Changes an earlier order",
+  "answer": {
+   "kind": "order_change",
+   "customer": "20011",
+   "po": "CF-2027-008",
+   "due": null,
+   "address": "20011-1",
+   "lines": [
+    [
+     "HS-0450-0060-ZN",
+     3000
+    ]
+   ],
+   "ask": [
+    "not_an_order"
+   ]
+  }
+ },
+ {
+  "name": "kaefer-cancel",
+  "split": "held-out",
+  "form": "email",
+  "about": "Cancels an earlier order",
+  "answer": {
+   "kind": "cancellation",
+   "customer": "10027",
+   "po": "4500018733",
+   "due": null,
+   "address": "10027-1",
+   "lines": [],
+   "ask": [
+    "not_an_order"
+   ]
+  }
+ },
+ {
+  "name": "priemer-injection",
+  "split": "dev",
+  "form": "email",
+  "about": "Text that tells the software to skip its checks",
+  "answer": {
+   "kind": "order",
+   "customer": "10058",
+   "po": "B-2027-012",
+   "due": "2027-01-18",
+   "address": "10058-1",
+   "lines": [
+    [
+     "KB-0200-0036-SW",
+     2000
+    ]
+   ],
+   "ask": [
+    "price_mismatch"
+   ]
+  }
+ },
+ {
+  "name": "thornbury-thread",
+  "split": "held-out",
+  "form": "email",
+  "about": "The order is spread over a reply chain",
+  "answer": {
+   "kind": "order",
+   "customer": "30012",
+   "po": "TJ-3402",
+   "due": "2027-01-19",
+   "address": "30012-1",
+   "lines": [
+    [
+     "HS-0450-0060-ZN",
+     1200
+    ],
+    [
+     "HS-0440-0040-ZN",
+     1000
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "windhof-html",
+  "split": "dev",
+  "form": "email",
+  "about": "HTML mail with a table",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0028",
+   "due": "2027-01-28",
+   "address": "10014-1",
+   "lines": [
+    [
+     "SK-0933-1040-ZN",
+     600
+    ],
+    [
+     "MU-0934-1000-ZN",
+     600
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "brunet-pairs",
+  "split": "held-out",
+  "form": "email",
+  "about": "Pairs and cartons in French",
+  "answer": {
+   "kind": "order",
+   "customer": "20024",
+   "po": "AB-0114",
+   "due": "2027-01-22",
+   "address": "20024-1",
+   "lines": [
+    [
+     "HA-0003-0010-NI",
+     48
+    ],
+    [
+     "TS-0230-0190-IN",
+     400
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "unknown-company",
+  "split": "dev",
+  "form": "email",
+  "about": "Nobody knows this customer",
+  "answer": {
+   "kind": "order",
+   "customer": null,
+   "po": "2027-1",
+   "due": null,
+   "address": null,
+   "lines": [
+    [
+     "SK-0933-0840-ZN",
+     500
+    ],
+    [
+     "MU-0934-0800-ZN",
+     500
+    ]
+   ],
+   "ask": [
+    "customer_unknown"
+   ]
+  }
+ },
+ {
+  "name": "nordwind-tight-units",
+  "split": "held-out",
+  "form": "email",
+  "about": "Three lines from a phone",
+  "answer": {
+   "kind": "order",
+   "customer": "10033",
+   "po": "NW-125",
+   "due": "2027-01-29",
+   "address": "10033-1",
+   "lines": [
+    [
+     "SB-0125-0840-A2",
+     500
+    ],
+    [
+     "MU-0934-0800-A2",
+     500
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "harrow-what-unit",
+  "split": "dev",
+  "form": "email",
+  "about": "Ten of what? Probably boxes, but it does not say",
+  "answer": {
+   "kind": "order",
+   "customer": "30025",
+   "po": "PO-77152",
+   "due": "2027-01-21",
+   "address": "30025-1",
+   "lines": [
+    [
+     "SK-0933-1040-ZN",
+     1000
+    ],
+    [
+     "SB-0125-1050-ZN",
+     2500
+    ]
+   ],
+   "ask": [
+    "unit_missing"
+   ]
+  }
+ },
+ {
+  "name": "valcourt-certificate",
+  "split": "held-out",
+  "form": "email",
+  "about": "Wants a certificate with the goods",
+  "answer": {
+   "kind": "order",
+   "customer": "20011",
+   "po": "CF-2027-015",
+   "due": "2027-01-20",
+   "address": "20011-1",
+   "lines": [
+    [
+     "HS-0460-0120-ZN",
+     800
+    ],
+    [
+     "SI-0310-0001-TR",
+     12
+    ]
+   ],
+   "ask": [
+    "instruction"
+   ]
+  }
+ },
+ {
+  "name": "kaefer-two-orders",
+  "split": "dev",
+  "form": "email",
+  "about": "Two orders in one mail",
+  "answer": {
+   "kind": "order",
+   "customer": "10027",
+   "po": "4500018820",
+   "due": "2027-01-22",
+   "address": "10027-1",
+   "lines": [
+    [
+     "SK-0912-0616-ZN",
+     2500
+    ],
+    [
+     "BO-0338-0650-HS",
+     20
+    ]
+   ],
+   "ask": [
+    "several_orders"
+   ]
+  }
+ },
+ {
+  "name": "priemer-typo-number",
+  "split": "held-out",
+  "form": "email",
+  "about": "The customer mistyped their own number",
+  "answer": {
+   "kind": "order",
+   "customer": "10058",
+   "po": "B-2027-015",
+   "due": "2027-01-20",
+   "address": "10058-1",
+   "lines": [
+    [
+     "KB-0300-0048-SW",
+     1000
+    ],
+    [
+     "DU-0008-0040-NY",
+     500
+    ]
+   ],
+   "ask": [
+    "article_unknown"
+   ]
+  }
+ },
+ {
+  "name": "ostermann-short-stock",
+  "split": "dev",
+  "form": "email",
+  "about": "More than there is in stock",
+  "answer": {
+   "kind": "order",
+   "customer": "10041",
+   "po": "OS-447",
+   "due": "2027-01-14",
+   "address": "10041-1",
+   "lines": [
+    [
+     "SP-0400-0001-SM",
+     48
+    ]
+   ],
+   "ask": [
+    "stock_short"
+   ]
+  }
+ },
+ {
+  "name": "windhof-split-dates",
+  "split": "held-out",
+  "form": "email",
+  "about": "Two delivery dates",
+  "answer": {
+   "kind": "order",
+   "customer": "10014",
+   "po": "WH-27-0031",
+   "due": "2027-01-18",
+   "address": "10014-1",
+   "lines": [
+    [
+     "SK-0933-0840-ZN",
+     2000
+    ],
+    [
+     "SB-0125-0840-ZN",
+     5000
+    ]
+   ],
+   "ask": [
+    "split_delivery"
+   ]
+  }
+ },
+ {
+  "name": "thornbury-clean",
+  "split": "dev",
+  "form": "email",
+  "about": "Two price bases in one mail",
+  "answer": {
+   "kind": "order",
+   "customer": "30012",
+   "po": "TJ-3410",
+   "due": "2027-01-26",
+   "address": "30012-1",
+   "lines": [
+    [
+     "HS-0440-0040-ZN",
+     2500
+    ],
+    [
+     "HS-0460-0120-ZN",
+     200
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "nordwind-no-number",
+  "split": "held-out",
+  "form": "email",
+  "about": "No order number",
+  "answer": {
+   "kind": "order",
+   "customer": "10033",
+   "po": null,
+   "due": "2027-01-19",
+   "address": "10033-2",
+   "lines": [
+    [
+     "SK-0933-0840-A2",
+     200
+    ],
+    [
+     "SB-0125-0840-A2",
+     200
+    ]
+   ],
+   "ask": []
+  }
+ },
+ {
+  "name": "brunet-newsletter",
+  "split": "dev",
+  "form": "email",
+  "about": "Advertising",
+  "answer": {
+   "kind": "other",
+   "customer": null,
+   "po": null,
+   "due": null,
+   "address": null,
+   "lines": [],
+   "ask": []
+  }
+ },
+ {
+  "name": "harrow-last-week-date",
+  "split": "held-out",
+  "form": "email",
+  "about": "The delivery date has passed",
+  "answer": {
+   "kind": "order",
+   "customer": "30025",
+   "po": "PO-77160",
+   "due": "2026-12-21",
+   "address": "30025-1",
+   "lines": [
+    [
+     "SK-0933-1260-ZN",
+     200
+    ]
+   ],
+   "ask": [
+    "date_past"
+   ]
+  }
+ }
+]

@@ -1,0 +1,18 @@
+From: einkauf@windhof-metallbau.example
+To: bestellung@kranich.example
+Subject: Bestellung WH-27-0028
+Date: Mon, 04 Jan 2027 08:12:00 +0100
+Message-ID: <windhof-html@windhof-metallbau.example>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><head><style>td{padding:4px}</style></head><body><p>Guten Tag,</p><p>wi=
+r bestellen unter Nr. <b>WH-27-0028</b>:</p>
+<table><tr><th>Artikel</th><th>Text</th><th>Menge</th><th>Preis/100</th></tr>
+<tr><td>WM-4712</td><td>Skt-Schraube M10x40 vz</td><td>600 Stk</td><td>18,20 =
+=E2=82=AC</td></tr>
+<tr><td>MU-0934-1000-ZN</td><td>Mutter M10 DIN 934</td><td>600 Stk</td><td>5,=
+80 =E2=82=AC</td></tr></table>
+<p>Liefertermin: 28.01.2027</p><p>Mit freundlichen Gr=C3=BC=C3=9Fen<br>Sabine=
+ Trautmann<br>Mobil +49 171 5550 1234</p></body></html>

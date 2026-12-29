@@ -1,0 +1,46 @@
+name: checks
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: {POSTGRES_PASSWORD: test}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e ".[dev,postgres]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: The store on Postgres
+        run: pytest -q tests/test_postgres.py
+        env: {ORDERDESK_TEST_POSTGRES: "postgresql+psycopg://postgres:test@localhost:5432/postgres"}
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e .
+      - name: Replay the recorded answers and compare with the published result
+        run: |
+          python -m evals.run --check
+          python -m evals.run --check --model mistralai/mistral-5-flash
+          python -m evals.stress
+  odoo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e ".[dev]"
+      - run: scripts/odoo_up.sh > odoo.log 2>&1 || { tail -40 odoo.log; exit 1; }
+      - run: pytest -q tests/test_odoo_live.py
+        env: {ORDERDESK_TEST_ODOO: "http://localhost:8069"}
