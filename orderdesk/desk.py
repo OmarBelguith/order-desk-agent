@@ -47,11 +47,13 @@ class Conflict(RuntimeError):
 
 
 class Desk:
-    def __init__(self, store: Store, erps: Erps, gateway: Gateway, reader_login: str, workers: int = 2, today=date.today):
+    def __init__(self, store: Store, erps: Erps, gateway: Gateway, reader_login: str, workers: int = 2, today=date.today,
+                 second_reader=None):
         self.store, self.erps, self.gateway = store, erps, gateway
         self.reader_login = reader_login  # opens the master data before the responsible clerk is known
         self.pool = ThreadPoolExecutor(workers, thread_name_prefix="desk") if workers else None  # without workers, the caller waits
         self.today = today
+        self.second_reader = second_reader  # reads scans a second time; see second_reader.py
 
     def origin(self, order_id: int) -> str:
         """The mark an order carries in the ERP. It makes a second attempt find the first one."""
@@ -133,7 +135,8 @@ class Desk:
 
         with self._step(order_id, "match") as say:
             waiting = self._waiting(order_id)
-            draft = build_draft(read, incoming, reader, self.store.aliases(), self.today(), waiting, self.origin(order_id))
+            second = self._read_again(order_id, incoming)
+            draft = build_draft(read, incoming, reader, self.store.aliases(), self.today(), waiting, self.origin(order_id), second)
             clerk = next((c.clerk for c in customers if c.number == draft.customer_number), None)
             self.store.update(order_id, customer_number=draft.customer_number, clerk=clerk, draft=draft.model_dump(mode="json"))
             found = sum(line.sku is not None for line in draft.lines)
@@ -154,6 +157,16 @@ class Desk:
         if status == "writing":
             self.store.update(order_id, status="writing", note=None)
             self._write(order_id, draft.to_sales_order(), clerk, AGENT)
+
+    def _read_again(self, order_id: int, incoming) -> list | None:
+        """The second reader can only take a question away, so when it fails, the question simply stays."""
+        if self.second_reader is None or not incoming.has_images:
+            return None
+        try:
+            return self.second_reader(incoming)
+        except Exception as exc:
+            self.store.write_log(AGENT, "second reader failed", order_id, error=f"{type(exc).__name__}: {exc}")
+            return None
 
     def _decide(self, order_id: int, read: ReadOrder, draft: Draft) -> tuple[str, str]:
         if read.kind in {"quote_request", "other"}:

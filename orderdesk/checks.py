@@ -12,6 +12,7 @@ from .erp.base import ERP, Credit, ERPDenied, ERPError, ERPUnavailable
 from .intake import Incoming
 from .matching import key, match_address, match_article, match_customer, names_site
 from .parsing import counted, fold, parse_date, parse_number, parse_price_basis, parse_unit
+from .second_reader import Page, unconfirmed, unconfirmed_header
 
 PRICE_TOLERANCE = Decimal("0.005")  # half a percent, and only where the printed price is the agreed one with fewer digits
 TERMS = re.compile(r"zahlbar|zahlungs(?:ziel|bedingung|frist)|skonto|rechnung (?:erst|bitte)|vorkasse|payment|payable|\bnet \d+|\d+ days|"
@@ -32,7 +33,8 @@ NOTE = Severity.NOTE
 
 
 def build_draft(read: ReadOrder, incoming: Incoming, erp: ERP, aliases: dict[str, dict[str, str]],
-                today: date, waiting: list[StoredOrder] | None = None, origin: str | None = None) -> Draft:
+                today: date, waiting: list[StoredOrder] | None = None, origin: str | None = None,
+                second: list[Page] | None = None) -> Draft:
     """Match and check one order. Everything a person should see ends up in `flags`.
 
     `aliases` maps customer number -> the customer's article number -> our article
@@ -90,8 +92,9 @@ def build_draft(read: ReadOrder, incoming: Incoming, erp: ERP, aliases: dict[str
     if dated and len(dated) < len(draft.lines) and not read.delivery_date:
         draft.flag("split_delivery", f"Only {len(dated)} of {len(draft.lines)} lines give a delivery date. "
                    f"The order carries one date, {draft.delivery_date.isoformat()}, for all of them.", dated[0])
-    _evidence(draft, read, incoming, articles, known)
-    _left_over(draft, read, incoming, articles, learned, today)
+    _evidence(draft, read, incoming, articles, known, second)
+    seen = "\n".join([incoming.text, *(p.text for p in second or [])])
+    _left_over(draft, read, seen, articles, learned, today)
     if draft.customer_number:
         _against_erp(draft, erp, waiting or [], today, origin)
     return draft
@@ -215,18 +218,18 @@ def _counted_twice(draft: Draft, text: str, articles) -> None:
                            f"so that is not {wanted:f} pieces.", here[0])
 
 
-def _left_over(draft: Draft, read: ReadOrder, incoming: Incoming, articles, learned: dict[str, str], today: date) -> None:
+def _left_over(draft: Draft, read: ReadOrder, text: str, articles, learned: dict[str, str], today: date) -> None:
     """What the text says and the prepared order does not carry. Looked for in code, whatever the model made of it."""
     quoted = " ".join(_squash(x) for x in read.special_instructions)
-    for sentence in re.split(r"\n|(?<=[.!?;])\s+(?=\D)", incoming.text):
+    for sentence in re.split(r"\n|(?<=[.!?;])\s+(?=\D)", text):
         sentence = sentence.strip()
         if TERMS.search(fold(sentence)) and _squash(sentence) not in quoted and terms_key(sentence) not in learned:
             draft.flag("payment_terms", f"The customer names terms the ERP order does not carry: “{sentence}”")
         elif CORRECTS.search(fold(sentence)):
             draft.flag("correction", f"The customer seems to correct the order further on: “{sentence}” Check the lines and quantities against it.")
-    _counted_twice(draft, incoming.text, articles)
+    _counted_twice(draft, text, articles)
     used = {draft.delivery_date, parse_date(read.order_date)} | {line.delivery_date for line in draft.lines}
-    others = sorted({day for text in ANY_DATE.findall(fold(incoming.text)) if (day := parse_date(text, today)) and day > today and day not in used})
+    others = sorted({day for found in ANY_DATE.findall(fold(text)) if (day := parse_date(found, today)) and day > today and day not in used})
     if others:
         draft.flag("other_dates", "The text also names " + ", ".join(d.isoformat() for d in others)
                    + ". The order carries one date, so check whether it is meant as several deliveries, and how much goes with each.")
@@ -236,7 +239,7 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", "", fold(text))
 
 
-def _evidence(draft: Draft, read: ReadOrder, incoming: Incoming, articles, aliases: dict[str, str]) -> None:
+def _evidence(draft: Draft, read: ReadOrder, incoming: Incoming, articles, aliases: dict[str, str], second: list[Page] | None = None) -> None:
     """Hold what the model returned against the document itself."""
     source = _squash(incoming.text)
 
@@ -279,9 +282,16 @@ def _evidence(draft: Draft, read: ReadOrder, incoming: Incoming, articles, alias
     if incoming.has_images:
         sums_flagged = any(f.code in {"sum_mismatch", "total_mismatch"} for f in draft.flags)
         if totals_agree and not sums_flagged:
+            for what in unconfirmed_header(read, second, incoming.text) if second else []:
+                draft.flag("image_unverified", f"The second reader does not confirm {what}, and no sum can prove it.")
             draft.flag("read_from_image", "Read from an image. Every line and the total add up.", severity=NOTE)
+        elif second and not sums_flagged and not (doubts := unconfirmed(
+                read, second, incoming.text, [a.sku for a in articles] + [a.ean for a in articles if a.ean] + list(aliases))):
+            draft.flag("read_twice", "Read from an image by two separate readers. They agree on the order number, the date and every line.",
+                       severity=NOTE)
         else:
-            draft.flag("image_unverified", "Read from an image, and there are no sums that prove it was read correctly.")
+            draft.flag("image_unverified", "Read from an image, and there are no sums that prove it was read correctly."
+                       + (f" The second reader does not confirm {', '.join(doubts)}." if second and not sums_flagged else ""))
     for name in incoming.skipped:
         draft.flag("attachment_skipped", f"An attachment could not be read. {name}")
 

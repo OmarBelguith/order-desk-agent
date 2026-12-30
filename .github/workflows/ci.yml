@@ -34,6 +34,8 @@ jobs:
           python -m evals.run --check
           python -m evals.run --check --model mistralai/mistral-5-flash
           python -m evals.stress
+          python -m evals.stress --second
+          python -m evals.second.check
           for s in A B C D; do python -m evals.silent.check $s --check; done
       - name: The same orders through the SAP connector and its stand-in
         run: python -m evals.run --check --erp sap
