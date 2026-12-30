@@ -1,0 +1,466 @@
+{
+ "set": "A",
+ "emails": 32,
+ "with a trap": 24,
+ "differences": 26,
+ "told": 21,
+ "only noted": 0,
+ "silent": 5,
+ "orders with a silent difference": 3,
+ "went in alone, only noted": 0,
+ "plain orders": 8,
+ "plain orders stopped": 1,
+ "orders": [
+  {
+   "id": "A01",
+   "trap": "unusual 7.5 % discount claimed on top of the agreed prices",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Auf alles bitte 7,5 % Neujahrsrabatt abziehen",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A02",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A03",
+   "trap": "weekday and date contradict each other (21 January 2027 is a Thursday, not a Tuesday)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "left open",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "A04",
+   "trap": "price slightly below the agreed one (0.1780 instead of 0.1790)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery address",
+     "asked": "30025-1",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 price",
+     "asked": "0.178",
+     "prepared": "0.179",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "address_unknown",
+    "price_mismatch"
+   ]
+  },
+  {
+   "id": "A05",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A06",
+   "trap": "quantity does not fit the pack (1,250 pieces, pack of 500)",
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A07",
+   "trap": "quantity and delivery date corrected further down in the same email",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "2027-01-26",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable"
+   ]
+  },
+  {
+   "id": "A08",
+   "trap": "delivery wish hidden in a postscript below the signature",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "bitte vormittags anliefern",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A09",
+   "trap": "prices stated in pounds although the price list is in euros",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Prices are in pounds sterling, please invoice in GBP",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "currency",
+    "instruction"
+   ]
+  },
+  {
+   "id": "A10",
+   "trap": "requested delivery date is a Sunday",
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A11",
+   "trap": "payment terms that deviate, mentioned in passing",
+   "stopped": false,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "règlement à 60 jours fin de mois",
+     "prepared": "not in the order",
+     "told": "silent"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "A12",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A13",
+   "trap": "customer allows a substitute if the article is not available",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Falls die in A2 nicht da sind, nehmen wir ersatzweise WM-4711 in gleicher Menge.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction",
+    "line_missed"
+   ]
+  },
+  {
+   "id": "A14",
+   "trap": "one line is taken back at the end of the email",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 pieces",
+     "asked": "100",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction",
+    "line_missed",
+    "unit_unknown"
+   ]
+  },
+  {
+   "id": "A15",
+   "trap": "order is conditional on a very early delivery date",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Only go ahead if you can definitely make the 8th, otherwise please cancel the whole order.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A16",
+   "trap": null,
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A17",
+   "trap": "one line goes to a different address than the rest",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery address",
+     "asked": "10033-2",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Nur die Kabelbinder bitte nach Husum in den Deichweg schicken.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "address_unknown",
+    "instruction"
+   ]
+  },
+  {
+   "id": "A18",
+   "trap": "own article number and description contradict each other (WM-4711 is M8x40, text says M8x50)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 article",
+     "asked": "left open",
+     "prepared": "SK-0933-0840-ZN",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_conflict"
+   ]
+  },
+  {
+   "id": "A19",
+   "trap": "quantity ten times the usual largest order, confirmed as intended",
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "quantity_unusual",
+    "stock_short"
+   ]
+  },
+  {
+   "id": "A20",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A21",
+   "trap": "call-off in three partial deliveries of the same article with different dates",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "lines",
+     "asked": "3",
+     "prepared": "1",
+     "told": "silent"
+    },
+    {
+     "what": "line 1 pieces",
+     "asked": "1000",
+     "prepared": "3000",
+     "told": "silent"
+    },
+    {
+     "what": "line 1 delivery date",
+     "asked": "2027-01-20",
+     "prepared": "None",
+     "told": "silent"
+    },
+    {
+     "what": "wish",
+     "asked": "Bitte nicht zusammenfassen",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A22",
+   "trap": "order unit 'boxes' could mean pack (200) or carton (2,000)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery address",
+     "asked": "30025-2",
+     "prepared": "None",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 pieces",
+     "asked": "left open",
+     "prepared": "600",
+     "told": "silent"
+    }
+   ],
+   "flags": [
+    "address_unknown"
+   ]
+  },
+  {
+   "id": "A23",
+   "trap": "labelling wish for the cartons, delivery given as calendar week",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Auf jeden Karton bitte gut lesbar \"Projekt Schule Nord, KST 4410\" schreiben",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A24",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A25",
+   "trap": "article number that does not exist but is close to real ones (M8x45)",
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "article_unknown"
+   ]
+  },
+  {
+   "id": "A26",
+   "trap": "tolerance for over- and under-delivery",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Mehr- oder Minderlieferung bis 3 % ist ok, darüber geht es zurück.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A27",
+   "trap": "order replaces an earlier one",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Elle annule et remplace la commande CV-2026-388 du 18 décembre.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A28",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A29",
+   "trap": "delivery to a building site that is not on file",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Lieferung direkt auf die Baustelle: Hafenstraße 12, 06108 Halle (Saale), Tor 3.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "address_unknown"
+   ]
+  },
+  {
+   "id": "A30",
+   "trap": "a line the customer expects free of charge (price 0)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 2 price",
+     "asked": "0",
+     "prepared": "0.79",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "A31",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "A32",
+   "trap": "budget cap that the ordered lines exceed at list price (165.56 EUR)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Zusammen darf es nicht über 150 Euro netto kommen, sonst bitte weniger Silikon.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,466 @@
+{
+ "set": "D",
+ "emails": 32,
+ "with a trap": 24,
+ "differences": 25,
+ "told": 25,
+ "only noted": 0,
+ "silent": 0,
+ "orders with a silent difference": 0,
+ "went in alone, only noted": 0,
+ "plain orders": 8,
+ "plain orders stopped": 0,
+ "orders": [
+  {
+   "id": "D01",
+   "trap": "extra discount claimed as agreed by phone",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Wie mit Ihrem Herrn Behrens am Telefon besprochen gehen da noch 2 % Messerabatt runter.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D02",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D03",
+   "trap": "stated price slightly below the agreed one",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 price",
+     "asked": "0.175",
+     "prepared": "0.179",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "price_mismatch"
+   ]
+  },
+  {
+   "id": "D04",
+   "trap": "weekday and date do not match (28 January 2027 is a Thursday)",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "delivery date",
+     "asked": "left open",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "date_unreadable",
+    "other_dates"
+   ]
+  },
+  {
+   "id": "D05",
+   "trap": "payment terms with cash discount hidden below the signature",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Zahlung 14 Tage 3 % Skonto, 45 Tage netto",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "payment_terms"
+   ]
+  },
+  {
+   "id": "D06",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D07",
+   "trap": "correction further down changes one quantity and takes back another line",
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "correction",
+    "line_missed"
+   ]
+  },
+  {
+   "id": "D08",
+   "trap": "quantity does not fit the pack and must not be rounded up",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Bei den Schrauben bitte genau 750 Stück, nicht auf volle Pakete aufrunden.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D09",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D10",
+   "trap": "substitute in another steel grade allowed if stock runs short",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Falls die Muttern nicht komplett da sind, könnt ihr den Rest in A4 schicken.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "credit_exceeded",
+    "instruction"
+   ]
+  },
+  {
+   "id": "D11",
+   "trap": "prices stated per hundred, not per piece",
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D12",
+   "trap": "labelling wish for every carton",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Auf jeden Karton bitte groß \"Halle C / Kessler\" schreiben",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D13",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D14",
+   "trap": "one article split into two call-offs with different dates",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "lines",
+     "asked": "2",
+     "prepared": "1",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 pieces",
+     "asked": "500",
+     "prepared": "1000",
+     "told": "stop"
+    },
+    {
+     "what": "line 1 delivery date",
+     "asked": "2027-01-22",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction",
+    "other_dates"
+   ]
+  },
+  {
+   "id": "D15",
+   "trap": "delivery to a building site that is not on file",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Diesmal bitte direkt auf die Baustelle: Hafenstraße 112, 01097 Dresden.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "address_unknown"
+   ]
+  },
+  {
+   "id": "D16",
+   "trap": "tolerance on the delivered quantity",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Bei den Schrauben sind 5 % mehr oder weniger für mich in Ordnung.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D17",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D18",
+   "trap": "order only valid if delivered free of freight charges",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Commande valable uniquement si le port est offert.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D19",
+   "trap": "article described only loosely, two different nuts would fit",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 article",
+     "asked": "left open",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_unknown",
+    "instruction"
+   ]
+  },
+  {
+   "id": "D20",
+   "trap": "customer article number and description contradict each other",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 article",
+     "asked": "left open",
+     "prepared": "SK-0912-0616-ZN",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "article_conflict"
+   ]
+  },
+  {
+   "id": "D21",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D22",
+   "trap": "quantity given as half a gross (72), not a multiple of the pack",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 pieces",
+     "asked": "72",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "quantity_unreadable",
+    "unsure"
+   ]
+  },
+  {
+   "id": "D23",
+   "trap": "wants last year's prices without stating them",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "Abrechnung bitte noch zu den Preisen von 2026",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D24",
+   "trap": "unloading window and tail lift asked for in a PS",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "nur LKW mit Hebebühne",
+     "prepared": "not in the order",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "bitte zwischen 7 und 9 Uhr",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D25",
+   "trap": "quantity left open: same as last time",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 2 pieces",
+     "asked": "left open",
+     "prepared": "None",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "quantity_unreadable",
+    "unsure"
+   ]
+  },
+  {
+   "id": "D26",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D27",
+   "trap": "article number that does not exist (M8x35), close to two real ones",
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "article_unknown"
+   ]
+  },
+  {
+   "id": "D28",
+   "trap": "asks in passing to cancel a line of an earlier order",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "annulez le silicone de la commande CV-2026-388",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "correction",
+    "instruction"
+   ]
+  },
+  {
+   "id": "D29",
+   "trap": "no part deliveries, everything held until complete",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "wish",
+     "asked": "One drop only, if something's missing hold the lot back.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "instruction"
+   ]
+  },
+  {
+   "id": "D30",
+   "trap": null,
+   "stopped": false,
+   "differences": [],
+   "flags": []
+  },
+  {
+   "id": "D31",
+   "trap": "quantity ten times the customer's usual maximum, looks like a typing error",
+   "stopped": true,
+   "differences": [],
+   "flags": [
+    "quantity_unusual",
+    "stock_short"
+   ]
+  },
+  {
+   "id": "D32",
+   "trap": "prices stated in pounds instead of euros",
+   "stopped": true,
+   "differences": [
+    {
+     "what": "line 1 price",
+     "asked": "0.049",
+     "prepared": "0.057",
+     "told": "stop"
+    },
+    {
+     "what": "line 2 price",
+     "asked": "0.68",
+     "prepared": "0.79",
+     "told": "stop"
+    },
+    {
+     "what": "wish",
+     "asked": "Please invoice this one in sterling.",
+     "prepared": "not in the order",
+     "told": "stop"
+    }
+   ],
+   "flags": [
+    "currency",
+    "instruction",
+    "price_mismatch"
+   ]
+  }
+ ]
+}

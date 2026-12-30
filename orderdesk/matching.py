@@ -58,27 +58,49 @@ def match_customer(read: ReadOrder, sender: str, customers: list[Customer], own_
 
 
 def match_address(read: ReadAddress | None, customer: Customer) -> Address | None:
-    """The delivery address on file. Only an address already in the ERP counts."""
+    """The delivery address on file. Only an address already in the ERP counts.
+
+    Customers write as much of it as they need to: "Forge Road", "Werk 2 in Seevetal". Every part they give has to fit,
+    and it has to fit one address only.
+    """
     main = customer.addresses[0] if customer.addresses else None
-    if read is None or not (read.street or read.postcode or read.city):
+    if read is None or not (read.name or read.street or read.postcode or read.city):
         return main
-    for a in customer.addresses:
-        if read.postcode and key(read.postcode) != key(a.postcode):
-            continue
-        if not read.postcode and key(read.city) != key(a.city):
-            continue
-        if read.street and not _same_street(read.street, a.street):
-            continue
-        if not read.street and sum(key(b.postcode) == key(a.postcode) for b in customer.addresses) > 1:
-            continue
-        return a
-    return None
+    found = [a for a in customer.addresses if _fits(read, a, customer)]
+    if len(found) > 1 and not (read.street or read.postcode or read.city) and main in found:
+        return main  # only the company's name
+    return found[0] if len(found) == 1 else None
+
+
+def _fits(read: ReadAddress, a: Address, customer: Customer) -> bool:
+    if read.postcode and key(read.postcode) != key(a.postcode):
+        return False
+    if read.city and not read.postcode and key(read.city) not in (key(a.city), key(a.city.split("(")[0])):
+        return False
+    if read.street and not _same_street(read.street, a.street):
+        return False
+    if read.name and not (read.street or read.postcode):  # with no street, the name has to be one we know
+        known = set(_name(f"{a.name} {customer.name} {a.city}").split()) | {"de", "du", "in", "at", "the", "our"}
+        return set(_name(read.name).split()) <= known
+    return True
+
+
+def names_site(text: str, a: Address, usual: Address) -> bool:
+    """Whether a text names this address, and not the usual one, by its town, its street or the name of the site."""
+    site = _name(a.name.split(",", 1)[1]) if "," in a.name else ""
+    words = f" {_name(text)} "
+    town = "" if key(a.city) == key(usual.city) else _name(a.city.split("(")[0])
+    return any(part and f" {part} " in words for part in (site, town, _name(re.sub(r"\d+", " ", a.street))))
 
 
 def _same_street(read: str, on_file: str) -> bool:
-    """Customers put a building or site name in front: "Yard B, 8 Canal Street". Another house number is another address."""
-    return any(fuzz.ratio(_street(part), _street(on_file)) >= 85 and re.findall(r"\d+", part) == re.findall(r"\d+", on_file)
-               for part in [read, *read.split(",")])
+    """Customers put a building or site name in front: "Yard B, 8 Canal Street". Another house number is another address, none is not."""
+    def same(part: str, filed: str) -> bool:
+        numbers = re.findall(r"\d+", part)
+        if numbers:
+            return fuzz.ratio(_street(part), _street(filed)) >= 85 and numbers == re.findall(r"\d+", filed)
+        return fuzz.ratio(_street(part), _street(re.sub(r"\d+", "", filed))) >= 85
+    return any(same(part, filed) for part in [read, *read.split(",")] for filed in [on_file, *on_file.split(",")] if part.strip())
 
 
 def _street(text: str) -> str:

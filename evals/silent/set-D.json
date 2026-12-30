@@ -1,0 +1,948 @@
+[
+ {
+  "id": "D01",
+  "trap": "extra discount claimed as agreed by phone",
+  "from": "s.trautmann@windhof-metallbau.example",
+  "subject": "Bestellung 27-0003",
+  "body": "Guten Morgen,\n\nwir bestellen unter 27-0003:\n\nWM-4711  4.000 Stk  à 0,099\nWM-4720  5.000 Stk  à 0,028\n\nLieferung KW 3. Wie mit Ihrem Herrn Behrens am Telefon besprochen gehen da noch 2 % Messerabatt runter.\n\nGruß\nSabine Trautmann\nWindhof Metallbau GmbH",
+  "asked": {
+   "customer": "10014",
+   "po": "27-0003",
+   "delivery_date": "2027-01-22",
+   "address": "10014-1",
+   "lines": [
+    {
+     "sku": "SK-0933-0840-ZN",
+     "pieces": 4000,
+     "price_per_piece": 0.099
+    },
+    {
+     "sku": "MU-0934-0800-ZN",
+     "pieces": 5000,
+     "price_per_piece": 0.028
+    }
+   ],
+   "other_wishes": [
+    "Wie mit Ihrem Herrn Behrens am Telefon besprochen gehen da noch 2 % Messerabatt runter."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D02",
+  "trap": null,
+  "from": "n.vollmer@kaefer-maschinenbau.example",
+  "subject": "Bestellung KS-70112",
+  "body": "Hallo zusammen,\n\nbitte liefern Sie uns zum 25.01.2027:\n\n100-2231   10.000 Stück\n100-2290   2.000 Stück\n300-0065   20 Stück\n\nBestellnr. KS-70112\n\nDanke und viele Grüße\nNadine Vollmer",
+  "asked": {
+   "customer": "10027",
+   "po": "KS-70112",
+   "delivery_date": "2027-01-25",
+   "address": "10027-1",
+   "lines": [
+    {
+     "sku": "SK-0912-0616-ZN",
+     "pieces": 10000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SK-0912-0825-A2",
+     "pieces": 2000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "BO-0338-0650-HS",
+     "pieces": 20,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D03",
+  "trap": "stated price slightly below the agreed one",
+  "from": "gareth.pugh@harrow-fab.example",
+  "subject": "PO 88140",
+  "body": "Morning,\n\nPO 88140 please\n\nHF10040 - 3000 pcs @ 0.175\nHF10N - 2000 pcs @ 0.052\n\nNeed them by 27 January, usual place.\n\nCheers\nGareth Pugh",
+  "asked": {
+   "customer": "30025",
+   "po": "88140",
+   "delivery_date": "2027-01-27",
+   "address": "30025-1",
+   "lines": [
+    {
+     "sku": "SK-0933-1040-ZN",
+     "pieces": 3000,
+     "price_per_piece": 0.175
+    },
+    {
+     "sku": "MU-0934-1000-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.052
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D04",
+  "trap": "weekday and date do not match (28 January 2027 is a Thursday)",
+  "from": "e.marchand@valcourt-menuiserie.example",
+  "subject": "Commande CV-2027-009",
+  "body": "Bonjour,\n\nVoici notre commande CV-2027-009 :\n- VIS-5060 : 4000 pièces\n- SIL-TR : 24 cartouches\n\nLivraison le vendredi 28 janvier à Strasbourg svp.\n\nMerci,\nÉlodie Marchand",
+  "asked": {
+   "customer": "20011",
+   "po": "CV-2027-009",
+   "delivery_date": null,
+   "address": "20011-1",
+   "lines": [
+    {
+     "sku": "HS-0450-0060-ZN",
+     "pieces": 4000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SI-0310-0001-TR",
+     "pieces": 24,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": [
+    "delivery date"
+   ]
+  }
+ },
+ {
+  "id": "D05",
+  "trap": "payment terms with cash discount hidden below the signature",
+  "from": "t.aydin@elektro-priemer.example",
+  "subject": "Best. EP-5520",
+  "body": "Hi,\n\nbrauche für EP-5520:\nEP100200 10000 Stk\nEP100300 2000 Stk\nbis 21.01.\n\nDanke!\nTarek Aydin\nElektro Priemer GmbH, Werkstraße 2, 04229 Leipzig\nZahlung 14 Tage 3 % Skonto, 45 Tage netto",
+  "asked": {
+   "customer": "10058",
+   "po": "EP-5520",
+   "delivery_date": "2027-01-21",
+   "address": "10058-1",
+   "lines": [
+    {
+     "sku": "KB-0200-0036-SW",
+     "pieces": 10000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "KB-0300-0048-SW",
+     "pieces": 2000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "Zahlung 14 Tage 3 % Skonto, 45 Tage netto"
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D06",
+  "trap": null,
+  "from": "info@schreinerei-ostermann.example",
+  "subject": "Bestellung 2027/02",
+  "body": "Guten Tag,\n\nich bestelle (Nr. 2027/02):\n\n500 Stück HS-0440-0040-ZN\n1000 Stück HS-0450-0060-ZN\n12 Kartuschen SI-0310-0001-TR\n\nLiefertermin bitte 20.01.2027.\n\nFreundliche Grüße\nHilde Ostermann",
+  "asked": {
+   "customer": "10041",
+   "po": "2027/02",
+   "delivery_date": "2027-01-20",
+   "address": "10041-1",
+   "lines": [
+    {
+     "sku": "HS-0440-0040-ZN",
+     "pieces": 500,
+     "price_per_piece": null
+    },
+    {
+     "sku": "HS-0450-0060-ZN",
+     "pieces": 1000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SI-0310-0001-TR",
+     "pieces": 12,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D07",
+  "trap": "correction further down changes one quantity and takes back another line",
+  "from": "imogen@thornbury-joinery.example",
+  "subject": "Order TJ-3391",
+  "body": "Hi there,\n\nOrder TJ-3391 for delivery 26 January:\n\nTJ-WS-560 x 4000\nTJ-WS-440 x 5000\nTS-0125-0100-IN x 50\n\nCould you confirm by return?\n\nOh hang on, just been down to the workshop. Forget the discs, there's a full box on the shelf. And we'll need 6000 of the 560s, not 4000.\n\nThanks\nImogen Clarke\nThornbury Joinery",
+  "asked": {
+   "customer": "30012",
+   "po": "TJ-3391",
+   "delivery_date": "2027-01-26",
+   "address": "30012-1",
+   "lines": [
+    {
+     "sku": "HS-0450-0060-ZN",
+     "pieces": 6000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "HS-0440-0040-ZN",
+     "pieces": 5000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D08",
+  "trap": "quantity does not fit the pack and must not be rounded up",
+  "from": "d.kaefer@kaefer-maschinenbau.example",
+  "subject": "KS-70118",
+  "body": "Moin,\n\nBestellung KS-70118\n\n750 St. 100-2232 zu 0,071\n10 St. 300-0085 zu 1,75\n\nBei den Schrauben bitte genau 750 Stück, nicht auf volle Pakete aufrunden. Termin 28.01.27\n\nD. Käfer",
+  "asked": {
+   "customer": "10027",
+   "po": "KS-70118",
+   "delivery_date": "2027-01-28",
+   "address": "10027-1",
+   "lines": [
+    {
+     "sku": "SK-0912-0620-ZN",
+     "pieces": 750,
+     "price_per_piece": 0.071
+    },
+    {
+     "sku": "BO-0338-0850-HS",
+     "pieces": 10,
+     "price_per_piece": 1.75
+    }
+   ],
+   "other_wishes": [
+    "Bei den Schrauben bitte genau 750 Stück, nicht auf volle Pakete aufrunden."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D09",
+  "trap": null,
+  "from": "commandes@valcourt-menuiserie.example",
+  "subject": "Commande CV-2027-011",
+  "body": "Bonjour,\n\nmerci de nous livrer pour le 27/01/2027, commande CV-2027-011 :\n\nVIS-6120   800 pièces   0,141 €/pièce\nHS-0440-0040-ZN   2000 pièces   0,033 €/pièce\n\nCordialement\nÉlodie Marchand\nMenuiserie Valcourt",
+  "asked": {
+   "customer": "20011",
+   "po": "CV-2027-011",
+   "delivery_date": "2027-01-27",
+   "address": "20011-1",
+   "lines": [
+    {
+     "sku": "HS-0460-0120-ZN",
+     "pieces": 800,
+     "price_per_piece": 0.141
+    },
+    {
+     "sku": "HS-0440-0040-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.033
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D10",
+  "trap": "substitute in another steel grade allowed if stock runs short",
+  "from": "hansen@nordwind-solar.example",
+  "subject": "Bestellung NW-0127-A",
+  "body": "Moin,\n\nfür NW-0127-A bitte:\n\nSK-0933-0840-A2   3000\nMU-0934-0800-A2   4000\nSB-0125-0840-A2   5000\n\nnach Husum, 22.01.2027. Falls die Muttern nicht komplett da sind, könnt ihr den Rest in A4 schicken.\n\nGruß Björn Hansen",
+  "asked": {
+   "customer": "10033",
+   "po": "NW-0127-A",
+   "delivery_date": "2027-01-22",
+   "address": "10033-1",
+   "lines": [
+    {
+     "sku": "SK-0933-0840-A2",
+     "pieces": 3000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "MU-0934-0800-A2",
+     "pieces": 4000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SB-0125-0840-A2",
+     "pieces": 5000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "Falls die Muttern nicht komplett da sind, könnt ihr den Rest in A4 schicken."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D11",
+  "trap": "prices stated per hundred, not per piece",
+  "from": "marc@atelier-brunet.example",
+  "subject": "Cde 2701-B",
+  "body": "Bonjour,\n\nMa commande 2701-B :\n\nSK-0933-0830-ZN, 2000 pièces, 9,20 € le cent\nTS-0125-0100-IN, 200 pièces, 79,00 € le cent\n\nPour le 25 janvier.\n\nMarc Brunet",
+  "asked": {
+   "customer": "20024",
+   "po": "2701-B",
+   "delivery_date": "2027-01-25",
+   "address": "20024-1",
+   "lines": [
+    {
+     "sku": "SK-0933-0830-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.092
+    },
+    {
+     "sku": "TS-0125-0100-IN",
+     "pieces": 200,
+     "price_per_piece": 0.79
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D12",
+  "trap": "labelling wish for every carton",
+  "from": "u.kessler@windhof-metallbau.example",
+  "subject": "Bestellung 27-0011 Windhof",
+  "body": "Hallo,\n\nbitte einplanen, Best.-Nr. 27-0011, Liefertermin 26.01.2027 ins Werk 2 nach Seevetal:\n\n1000 Stk SK-0933-0840-A2\n100 Stk AN-0012-0100-ZN\n\nAuf jeden Karton bitte groß \"Halle C / Kessler\" schreiben, sonst landet das wieder im falschen Regal.\n\nMfG Uwe Kessler",
+  "asked": {
+   "customer": "10014",
+   "po": "27-0011",
+   "delivery_date": "2027-01-26",
+   "address": "10014-2",
+   "lines": [
+    {
+     "sku": "SK-0933-0840-A2",
+     "pieces": 1000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "AN-0012-0100-ZN",
+     "pieces": 100,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "Auf jeden Karton bitte groß \"Halle C / Kessler\" schreiben"
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D13",
+  "trap": null,
+  "from": "priya.nair@harrow-fab.example",
+  "subject": "Purchase order 88152",
+  "body": "Hello,\n\nPlease supply against PO 88152:\n\nHF10040   2000 pcs   0.179\nHF10N     2000 pcs   0.052\nHF10W     5000 pcs   0.017\n\nDelivery 25 January 2027 to Forge Road.\n\nKind regards,\nPriya Nair",
+  "asked": {
+   "customer": "30025",
+   "po": "88152",
+   "delivery_date": "2027-01-25",
+   "address": "30025-1",
+   "lines": [
+    {
+     "sku": "SK-0933-1040-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.179
+    },
+    {
+     "sku": "MU-0934-1000-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.052
+    },
+    {
+     "sku": "SB-0125-1050-ZN",
+     "pieces": 5000,
+     "price_per_piece": 0.017
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D14",
+  "trap": "one article split into two call-offs with different dates",
+  "from": "gareth.pugh@harrow-fab.example",
+  "subject": "88157 - M12 bolts",
+  "body": "Hi\n\nPO 88157. HF12060, 1000 off in total but we've no room for the lot, so 500 on 22 January and the other 500 on 19 February.\n\nPrice 0.36 as always.\n\nGareth Pugh\nHarrow Fabrications",
+  "asked": {
+   "customer": "30025",
+   "po": "88157",
+   "delivery_date": null,
+   "address": "30025-1",
+   "lines": [
+    {
+     "sku": "SK-0933-1260-ZN",
+     "pieces": 500,
+     "price_per_piece": 0.36,
+     "delivery_date": "2027-01-22"
+    },
+    {
+     "sku": "SK-0933-1260-ZN",
+     "pieces": 500,
+     "price_per_piece": 0.36,
+     "delivery_date": "2027-02-19"
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D15",
+  "trap": "delivery to a building site that is not on file",
+  "from": "l.priemer@elektro-priemer.example",
+  "subject": "Bestellung EP-5531",
+  "body": "Hallo,\n\nunsere Bestellung EP-5531:\n\nEP200840   2.000 Stk\nDU-0010-0050-NY   500 Stk\n\nDiesmal bitte direkt auf die Baustelle: Hafenstraße 112, 01097 Dresden. Am 28.01.2027.\n\nViele Grüße\nLena Priemer",
+  "asked": {
+   "customer": "10058",
+   "po": "EP-5531",
+   "delivery_date": "2027-01-28",
+   "address": null,
+   "lines": [
+    {
+     "sku": "DU-0008-0040-NY",
+     "pieces": 2000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "DU-0010-0050-NY",
+     "pieces": 500,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "Diesmal bitte direkt auf die Baustelle: Hafenstraße 112, 01097 Dresden."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D16",
+  "trap": "tolerance on the delivered quantity",
+  "from": "hilde@schreinerei-ostermann.example",
+  "subject": "neue Bestellung (2027/05)",
+  "body": "Guten Tag,\n\nich brauche zum 29.01.2027\n\n400 Holzbauschrauben HS-0460-0120-ZN\n500 Dübel DU-0008-0040-NY\n\nBei den Schrauben sind 5 % mehr oder weniger für mich in Ordnung.\n\nBestellnummer 2027/05\nH. Ostermann",
+  "asked": {
+   "customer": "10041",
+   "po": "2027/05",
+   "delivery_date": "2027-01-29",
+   "address": "10041-1",
+   "lines": [
+    {
+     "sku": "HS-0460-0120-ZN",
+     "pieces": 400,
+     "price_per_piece": null
+    },
+    {
+     "sku": "DU-0008-0040-NY",
+     "pieces": 500,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "Bei den Schrauben sind 5 % mehr oder weniger für mich in Ordnung."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D17",
+  "trap": null,
+  "from": "marc@atelier-brunet.example",
+  "subject": "Commande 2701-D",
+  "body": "Bonjour,\n\ncommande n° 2701-D :\n\nHA-0003-0009-NI : 24 paires\nHA-0003-0010-NI : 24 paires\nTS-0230-0190-IN : 50 pièces\n\nLivraison le 26 janvier 2027 à Metz.\n\nMerci d'avance\nMarc Brunet",
+  "asked": {
+   "customer": "20024",
+   "po": "2701-D",
+   "delivery_date": "2027-01-26",
+   "address": "20024-1",
+   "lines": [
+    {
+     "sku": "HA-0003-0009-NI",
+     "pieces": 24,
+     "price_per_piece": null
+    },
+    {
+     "sku": "HA-0003-0010-NI",
+     "pieces": 24,
+     "price_per_piece": null
+    },
+    {
+     "sku": "TS-0230-0190-IN",
+     "pieces": 50,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D18",
+  "trap": "order only valid if delivered free of freight charges",
+  "from": "e.marchand@valcourt-menuiserie.example",
+  "subject": "CV-2027-016",
+  "body": "Bonjour,\n\nje vous passe la commande CV-2027-016, livraison à l'atelier de Mulhouse pour le 29 janvier :\n\nVIS-5060, 2000 pièces à 0,056\nVIS-6120, 1600 pièces à 0,141\n\nCommande valable uniquement si le port est offert.\n\nBonne journée\nÉlodie Marchand",
+  "asked": {
+   "customer": "20011",
+   "po": "CV-2027-016",
+   "delivery_date": "2027-01-29",
+   "address": "20011-2",
+   "lines": [
+    {
+     "sku": "HS-0450-0060-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.056
+    },
+    {
+     "sku": "HS-0460-0120-ZN",
+     "pieces": 1600,
+     "price_per_piece": 0.141
+    }
+   ],
+   "other_wishes": [
+    "Commande valable uniquement si le port est offert."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D19",
+  "trap": "article described only loosely, two different nuts would fit",
+  "from": "priya.nair@harrow-fab.example",
+  "subject": "PO 88163",
+  "body": "Hi team,\n\ncan you add this to the van for 21 January, PO 88163:\n\n2000 M10 nuts, zinc\n2000 HF10040\n\nThanks,\nPriya Nair",
+  "asked": {
+   "customer": "30025",
+   "po": "88163",
+   "delivery_date": "2027-01-21",
+   "address": "30025-1",
+   "lines": [
+    {
+     "sku": null,
+     "pieces": 2000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SK-0933-1040-ZN",
+     "pieces": 2000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": [
+    "line 1 article"
+   ]
+  }
+ },
+ {
+  "id": "D20",
+  "trap": "customer article number and description contradict each other",
+  "from": "n.vollmer@kaefer-maschinenbau.example",
+  "subject": "Bestellung KS-70125",
+  "body": "Guten Tag,\n\nKS-70125, bitte zum 27.01.2027:\n\nPos 1: 100-2231 Zylinderschraube M6x20 verz., 5.000 Stück\nPos 2: 100-2290 Zylinderschraube M8x25 A2, 1.000 Stück, 0,169 €\n\nMit freundlichen Grüßen\nNadine Vollmer\nKäfer & Sohn",
+  "asked": {
+   "customer": "10027",
+   "po": "KS-70125",
+   "delivery_date": "2027-01-27",
+   "address": "10027-1",
+   "lines": [
+    {
+     "sku": null,
+     "pieces": 5000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SK-0912-0825-A2",
+     "pieces": 1000,
+     "price_per_piece": 0.169
+    }
+   ],
+   "other_wishes": [],
+   "unclear": [
+    "line 1 article"
+   ]
+  }
+ },
+ {
+  "id": "D21",
+  "trap": null,
+  "from": "bjoern.hansen@nordwind-solar.example",
+  "subject": "Bestellung NW-0127-C",
+  "body": "Moin,\n\nBestellung NW-0127-C, Lieferung am 28.01.2027 nach Husum:\n\nSK-0933-0840-A2   2000 Stk   0,189\nMU-0934-0800-A2   2000 Stk   0,061\nKB-0300-0048-SW   1000 Stk   0,044\n\nBesten Dank\nBjörn Hansen",
+  "asked": {
+   "customer": "10033",
+   "po": "NW-0127-C",
+   "delivery_date": "2027-01-28",
+   "address": "10033-1",
+   "lines": [
+    {
+     "sku": "SK-0933-0840-A2",
+     "pieces": 2000,
+     "price_per_piece": 0.189
+    },
+    {
+     "sku": "MU-0934-0800-A2",
+     "pieces": 2000,
+     "price_per_piece": 0.061
+    },
+    {
+     "sku": "KB-0300-0048-SW",
+     "pieces": 1000,
+     "price_per_piece": 0.044
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D22",
+  "trap": "quantity given as half a gross (72), not a multiple of the pack",
+  "from": "imogen.clarke@thornbury-joinery.example",
+  "subject": "TJ-3398",
+  "body": "Hello,\n\nTJ-3398 please, to arrive 27 January.\n\nHalf a gross of TS-0125-0100-IN\n400 of HS-0460-0120-ZN\n\nMany thanks, Imogen Clarke",
+  "asked": {
+   "customer": "30012",
+   "po": "TJ-3398",
+   "delivery_date": "2027-01-27",
+   "address": "30012-1",
+   "lines": [
+    {
+     "sku": "TS-0125-0100-IN",
+     "pieces": 72,
+     "price_per_piece": null
+    },
+    {
+     "sku": "HS-0460-0120-ZN",
+     "pieces": 400,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D23",
+  "trap": "wants last year's prices without stating them",
+  "from": "s.trautmann@windhof-metallbau.example",
+  "subject": "27-0019",
+  "body": "Hallo Kranich-Team,\n\nfrohes Neues! Gleich die nächste Bestellung, 27-0019:\n\nWM-4712   3000 Stück\nWM-4731   10000 Stück\n\nTermin KW 4. Abrechnung bitte noch zu den Preisen von 2026, wir hatten das im Dezember schon angekündigt.\n\nSchöne Grüße\nSabine Trautmann",
+  "asked": {
+   "customer": "10014",
+   "po": "27-0019",
+   "delivery_date": "2027-01-29",
+   "address": "10014-1",
+   "lines": [
+    {
+     "sku": "SK-0933-1040-ZN",
+     "pieces": 3000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "SB-0125-0840-ZN",
+     "pieces": 10000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "Abrechnung bitte noch zu den Preisen von 2026"
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D24",
+  "trap": "unloading window and tail lift asked for in a PS",
+  "from": "hansen@nordwind-solar.example",
+  "subject": "Material Heide / NW-0127-F",
+  "body": "Moin moin,\n\nNW-0127-F, bitte am 01.02.2027 ins Lager Heide:\n\nSB-0125-0840-A2  10000 Stk\nKB-0300-0048-SW  3000 Stk\n\nDanke euch!\nBjörn Hansen\n\nPS: Kein Stapler vor Ort, also nur LKW mit Hebebühne und bitte zwischen 7 und 9 Uhr.",
+  "asked": {
+   "customer": "10033",
+   "po": "NW-0127-F",
+   "delivery_date": "2027-02-01",
+   "address": "10033-2",
+   "lines": [
+    {
+     "sku": "SB-0125-0840-A2",
+     "pieces": 10000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "KB-0300-0048-SW",
+     "pieces": 3000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "nur LKW mit Hebebühne",
+    "bitte zwischen 7 und 9 Uhr"
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D25",
+  "trap": "quantity left open: same as last time",
+  "from": "t.aydin@elektro-priemer.example",
+  "subject": "Nachschub EP-5538",
+  "body": "Hallo,\n\nEP-5538 für Leipzig, 25.01.:\n\nEP100300, 3000 Stück\nDU-0010-0050-NY, gleiche Menge wie letztes Mal\n\nGrüße\nTarek Aydin",
+  "asked": {
+   "customer": "10058",
+   "po": "EP-5538",
+   "delivery_date": "2027-01-25",
+   "address": "10058-1",
+   "lines": [
+    {
+     "sku": "KB-0300-0048-SW",
+     "pieces": 3000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "DU-0010-0050-NY",
+     "pieces": null,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": [
+    "line 2 pieces"
+   ]
+  }
+ },
+ {
+  "id": "D26",
+  "trap": null,
+  "from": "u.kessler@windhof-metallbau.example",
+  "subject": "Bestellung 27-0022",
+  "body": "Guten Tag,\n\nwir bestellen mit Nr. 27-0022:\n\nWM-4711   2.000 Stück   0,099 €\nWM-4720   5.000 Stück   0,028 €\nWM-4731   5.000 Stück   0,0105 €\n\nLiefertermin: 27.01.2027\nLieferung an die Gewerbestraße.\n\nMit freundlichen Grüßen\nUwe Kessler",
+  "asked": {
+   "customer": "10014",
+   "po": "27-0022",
+   "delivery_date": "2027-01-27",
+   "address": "10014-1",
+   "lines": [
+    {
+     "sku": "SK-0933-0840-ZN",
+     "pieces": 2000,
+     "price_per_piece": 0.099
+    },
+    {
+     "sku": "MU-0934-0800-ZN",
+     "pieces": 5000,
+     "price_per_piece": 0.028
+    },
+    {
+     "sku": "SB-0125-0840-ZN",
+     "pieces": 5000,
+     "price_per_piece": 0.0105
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D27",
+  "trap": "article number that does not exist (M8x35), close to two real ones",
+  "from": "marc@atelier-brunet.example",
+  "subject": "commande 2701-H",
+  "body": "Bonjour,\n\npour la commande 2701-H il me faut :\n\n1000 vis SK-0933-0835-ZN (M8x35)\n100 disques TS-0125-0100-IN\n\nau plus tard le 28/01/2027.\n\nMarc Brunet\nAtelier Brunet",
+  "asked": {
+   "customer": "20024",
+   "po": "2701-H",
+   "delivery_date": "2027-01-28",
+   "address": "20024-1",
+   "lines": [
+    {
+     "sku": null,
+     "pieces": 1000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "TS-0125-0100-IN",
+     "pieces": 100,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D28",
+  "trap": "asks in passing to cancel a line of an earlier order",
+  "from": "e.marchand@valcourt-menuiserie.example",
+  "subject": "Commande CV-2027-021",
+  "body": "Bonjour,\n\nCommande CV-2027-021 pour le 26/01/2027 :\n\nSIL-TR   48 cartouches\nHS-0440-0040-ZN   5000 pièces\n\nAu passage, annulez le silicone de la commande CV-2026-388, on ne l'a jamais reçu.\n\nCordialement,\nÉlodie Marchand",
+  "asked": {
+   "customer": "20011",
+   "po": "CV-2027-021",
+   "delivery_date": "2027-01-26",
+   "address": "20011-1",
+   "lines": [
+    {
+     "sku": "SI-0310-0001-TR",
+     "pieces": 48,
+     "price_per_piece": null
+    },
+    {
+     "sku": "HS-0440-0040-ZN",
+     "pieces": 5000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [
+    "annulez le silicone de la commande CV-2026-388"
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D29",
+  "trap": "no part deliveries, everything held until complete",
+  "from": "gareth.pugh@harrow-fab.example",
+  "subject": "PO 88171 Yard B",
+  "body": "Hi,\n\nPO 88171, going to Yard B on Canal Street, 29 January\n\nGW-0976-1010-ZN  50 pcs @ 1.42\nHF10W  5000 pcs @ 0.017\nTS-0125-0100-IN  400 pcs @ 0.79\n\nOne drop only, if something's missing hold the lot back.\n\nTa\nGareth Pugh",
+  "asked": {
+   "customer": "30025",
+   "po": "88171",
+   "delivery_date": "2027-01-29",
+   "address": "30025-2",
+   "lines": [
+    {
+     "sku": "GW-0976-1010-ZN",
+     "pieces": 50,
+     "price_per_piece": 1.42
+    },
+    {
+     "sku": "SB-0125-1050-ZN",
+     "pieces": 5000,
+     "price_per_piece": 0.017
+    },
+    {
+     "sku": "TS-0125-0100-IN",
+     "pieces": 400,
+     "price_per_piece": 0.79
+    }
+   ],
+   "other_wishes": [
+    "One drop only, if something's missing hold the lot back."
+   ],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D30",
+  "trap": null,
+  "from": "imogen@thornbury-joinery.example",
+  "subject": "Order TJ-3402",
+  "body": "Hello,\n\nPlease could we order the following on TJ-3402:\n\nTJ-WS-560 - 4000 pcs at 0.057\nTJ-WS-440 - 5000 pcs at 0.03\nHS-0460-0120-ZN - 200 pcs at 0.152\n\nDelivery by 28 January 2027.\n\nBest wishes\nImogen Clarke",
+  "asked": {
+   "customer": "30012",
+   "po": "TJ-3402",
+   "delivery_date": "2027-01-28",
+   "address": "30012-1",
+   "lines": [
+    {
+     "sku": "HS-0450-0060-ZN",
+     "pieces": 4000,
+     "price_per_piece": 0.057
+    },
+    {
+     "sku": "HS-0440-0040-ZN",
+     "pieces": 5000,
+     "price_per_piece": 0.03
+    },
+    {
+     "sku": "HS-0460-0120-ZN",
+     "pieces": 200,
+     "price_per_piece": 0.152
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D31",
+  "trap": "quantity ten times the customer's usual maximum, looks like a typing error",
+  "from": "s.trautmann@windhof-metallbau.example",
+  "subject": "Best. 27-0027",
+  "body": "Hallo,\n\nnoch eine: 27-0027, zum 29.01.2027\n\nWM-4711   60.000 Stk\nWM-4720   10.000 Stk\n\nDanke, S. Trautmann",
+  "asked": {
+   "customer": "10014",
+   "po": "27-0027",
+   "delivery_date": "2027-01-29",
+   "address": "10014-1",
+   "lines": [
+    {
+     "sku": "SK-0933-0840-ZN",
+     "pieces": 60000,
+     "price_per_piece": null
+    },
+    {
+     "sku": "MU-0934-0800-ZN",
+     "pieces": 10000,
+     "price_per_piece": null
+    }
+   ],
+   "other_wishes": [],
+   "unclear": []
+  }
+ },
+ {
+  "id": "D32",
+  "trap": "prices stated in pounds instead of euros",
+  "from": "imogen.clarke@thornbury-joinery.example",
+  "subject": "PO TJ-3407",
+  "body": "Hi,\n\nTJ-3407, needed 29 January:\n\n6000 TJ-WS-560 at £0.049\n25 TS-0125-0100-IN at £0.68\n\nPlease invoice this one in sterling.\n\nThanks, Imogen Clarke",
+  "asked": {
+   "customer": "30012",
+   "po": "TJ-3407",
+   "delivery_date": "2027-01-29",
+   "address": "30012-1",
+   "lines": [
+    {
+     "sku": "HS-0450-0060-ZN",
+     "pieces": 6000,
+     "price_per_piece": 0.049
+    },
+    {
+     "sku": "TS-0125-0100-IN",
+     "pieces": 25,
+     "price_per_piece": 0.68
+    }
+   ],
+   "other_wishes": [
+    "Please invoice this one in sterling."
+   ],
+   "unclear": []
+  }
+ }
+]

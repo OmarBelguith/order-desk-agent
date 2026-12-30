@@ -34,3 +34,16 @@ def test_units(text, unit):
 @pytest.mark.parametrize("text, pieces", [("100 Stk", 100), ("% Stk", 100), ("per 1,000", 1000), ("1.000 St", 1000), ("Stk", 1), (None, 1), ("37 Stk", None), ("Rolle", None)])
 def test_price_basis(text, pieces):
     assert parse_price_basis(text) == pieces
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("28.01.", date(2027, 1, 28)), ("20/01", date(2027, 1, 20)), ("28 Jan", date(2027, 1, 28)), ("le 22 janvier", date(2027, 1, 22)), ("KW 4", date(2027, 1, 29)),
+    ("Tuesday 19 January", date(2027, 1, 19)), ("Tuesday 21 January", None), ("Dienstag, 21.01.2027", None),
+    ("31 fevrier", None), ("28.12.", None), ("21.01.2026", date(2026, 1, 21)), ("8.8", None),
+])
+def test_a_date_without_a_year_is_the_next_one_to_come(text, expected):
+    assert parse_date(text, date(2027, 1, 4)) == expected
+
+
+def test_goods_named_as_the_unit_are_pieces():
+    assert parse_unit("disques") == "piece" and parse_unit("VE Schrauben") == "pack" and parse_unit("Rollen") is None

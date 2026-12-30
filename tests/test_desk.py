@@ -245,3 +245,17 @@ def test_not_an_order(desk, gateway):
     gateway.next = {"kind": "other"}
     order_id, _ = desk.receive("a.txt", b"Einladung zur Messe", wait=True)
     assert desk.store.order(order_id)["status"] == "not_order"
+
+
+def test_terms_a_clerk_has_accepted_are_not_asked_about_again(desk, gateway):
+    desk.set_mode("10014", "approve", USERS["petra"])
+    ids = []
+    for po in ("WH-1", "WH-2"):
+        gateway.next = reading(po=po, lines=(("WM-4711", "2.000" if po == "WH-1" else "4.000", "Stk", "9,90", "100 Stk"),))
+        content = letter(gateway.next) + b"Zahlbar in 60 Tagen\n"
+        ids.append(desk.receive("order.eml", content, wait=True)[0])
+        if po == "WH-1":
+            order = Draft.model_validate(desk.store.order(ids[0])["draft"]).to_sales_order()
+            assert desk.store.order(ids[0])["status"] == "review"
+            desk.approve(ids[0], USERS["jonas"], order.model_dump(), ["payment_terms"])
+    assert desk.store.order(ids[1])["status"] == "ready"

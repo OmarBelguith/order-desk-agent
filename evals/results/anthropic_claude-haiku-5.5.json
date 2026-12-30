@@ -3,15 +3,16 @@
  "split": "all",
  "orders": 44,
  "outcomes": {
-  "right, untouched": 22,
+  "right, untouched": 21,
   "asked, right reason": 20,
-  "right, no order": 2
+  "right, no order": 2,
+  "asked needlessly": 1
  },
  "wrong_unnoticed": 0,
- "untouched": 22,
+ "untouched": 21,
  "should_be_untouched": 22,
- "sure": 22,
- "supported_accuracy_when_sure": 0.851,
+ "sure": 21,
+ "supported_accuracy_when_sure": 0.845,
  "fields_right": 424,
  "fields": 425,
  "cost_per_order_usd": 0.000816,
@@ -717,7 +718,8 @@
    },
    "wrong": [],
    "flags": [
-    "not_an_order"
+    "not_an_order",
+    "unit_ambiguous"
    ]
   },
   {
@@ -738,6 +740,7 @@
    },
    "wrong": [],
    "flags": [
+    "correction",
     "no_lines",
     "not_an_order"
    ]
@@ -777,7 +780,7 @@
    "ask": [],
    "cost_usd": 0.0007519,
    "ms": 4011,
-   "outcome": "right, untouched",
+   "outcome": "asked needlessly",
    "fields": {
     "kind": true,
     "customer": true,
@@ -791,7 +794,11 @@
     "quantity 2": true
    },
    "wrong": [],
-   "flags": []
+   "flags": [
+    "correction",
+    "quantity_conflict",
+    "unit_ambiguous"
+   ]
   },
   {
    "name": "windhof-html",

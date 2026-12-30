@@ -21,7 +21,7 @@ from typing import Any
 from rapidfuzz import fuzz
 
 from . import scorecard as sc
-from .checks import build_draft
+from .checks import build_draft, terms_key
 from .domain import Draft, OrderLine, ReadOrder, SalesOrder, Severity, StoredOrder
 from .erp.base import ERPDenied, ERPError, Erps, ERPUnavailable
 from .gateway import CapReached, Gateway, ModelUnavailable
@@ -280,7 +280,12 @@ class Desk:
                 raise Conflict(f"Line {i}: the quantity or price is not possible.")
 
     def _learn(self, order_id: int, draft: Draft, order: SalesOrder, user: dict) -> None:
-        """A customer number a clerk has just resolved is known from now on."""
+        """What a clerk has just settled is known from now on: a customer's article number, or the payment terms on every order of theirs."""
+        for flag in draft.flags:
+            if flag.code == "payment_terms":
+                terms = flag.message.split("“", 1)[1].rstrip("”")
+                self.store.learn_alias(order.customer_number, terms_key(terms), "accepted", user["login"])
+                self.store.write_log(user["login"], "accepted terms", order_id, customer=order.customer_number, terms=terms)
         if len(draft.lines) != len(order.lines):
             return  # lines were added or removed, so which belongs to which is a guess
         for before, after in zip(draft.lines, order.lines):
