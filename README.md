@@ -37,6 +37,17 @@ Every push recomputes the results from recorded model answers. If the prompt, th
 
 The one needless question on the 44 orders came in with the checks described next: a customer corrects "4 boxes" to "6 boxes" without a price, and a box could be a pack or a carton.
 
+**64 scans without prices, two readers** (`python -m evals.second.check`). Without prices there are no sums to prove that a scan was read correctly, so a person has to look at every one. The optional [second reader](#a-second-reader-for-scans) can take that question away, but only when both readers agree on the order number, the date and every line.
+
+| Damage | Scans | Through with the model alone | Through with two readers | Wrong among them |
+|---|--:|--:|--:|--:|
+| 1.0 | 16 | 0 | 9 | 0 |
+| 1.5, called light above | 16 | 0 | 12 | 0 |
+| 2.0 | 16 | 0 | 4 | 0 |
+| 2.6, called medium above | 16 | 0 | 0 | 0 |
+
+The model read all 64 correctly, so it gave the second reader nothing to catch. That is why the check also plants 2,670 mistakes in its readings, such as a wrong digit, a wrong unit or a line left out. None was confirmed. What this cannot show: how often both readers make the same mistake on the same real scan. All scans come from one made-up generator. The [rule](evals/second/RULE.md) was written first, and tells what was tightened after the first run.
+
 **Does it ever change an order without saying so?** (`python -m evals.silent.check D`) A customer asks for 60 days to pay, or writes "3000 pieces (= 2 cartons)" when two cartons hold 4000. Whatever the agent then enters differs from the email, and somebody has to be told. The [rule](evals/silent/RULE.md) was written before the first run: no unmentioned difference on any order, and at most one in eight plain orders stopped. Each set is 32 emails, 24 of them with a trap, written by a Claude that had not seen the agent. Each was run once, then its causes were fixed, then the next set was written.
 
 | Set, first run | Differences | Nobody was told | Orders affected | of these entered alone | Plain orders stopped |
@@ -106,6 +117,18 @@ Open http://localhost:8800, choose Petra Holm, and send one of the sample orders
 | `ORDERDESK_MODEL_URL`, `ORDERDESK_MODEL_KEY` | OpenRouter | Another model provider |
 | `ORDERDESK_MONTHLY_CAP_USD` | `5` | Until a manager changes it in the app |
 | `ORDERDESK_SECRET`, `ORDERDESK_HTTPS` | random, off | Set both on a server |
+| `ORDERDESK_SECOND_READER` | off | `1` reads scans a second time on this machine, see below |
+
+### A second reader for scans
+
+```bash
+pip install -e ".[scans]"
+ORDERDESK_SECOND_READER=1 uvicorn orderdesk.app:create_app --factory --port 8800
+```
+
+[Indra](https://github.com/datalab-to/indra) by Datalab reads the same picture as the model, on a normal processor, in about half a second a page. It is free and sends the scan nowhere; its weights are downloaded once. It never fills in a value. It can only confirm what the model read, or leave the question to a person. On scans with prices it also checks the order number and the date, which no sum can prove.
+
+The desk loads only Indra's "tiny" weights, which are Apache 2.0 like its code. The larger default weights read better, but their licence shuts out companies with more than $5 million in revenue or funding.
 
 ### SAP
 
@@ -143,7 +166,7 @@ scripts/odoo_up.sh && ORDERDESK_TEST_ODOO=http://localhost:8069 pytest tests/tes
 - **Real orders.** No company has used this yet.
 - **A company login.** The demo lets you pick a person without a password. Do not put it online with real data; the public demo has none.
 - **A mailbox.** Orders arrive by upload or API. The sender check trusts the address in the email, so the mail server has to verify senders (SPF, DKIM) before a live mailbox is connected.
-- **Order numbers and dates on scans.** Matching sums prove the lines were read correctly. They prove nothing about the order number or the delivery date.
+- **Order numbers and dates on scans.** Matching sums prove the lines were read correctly. They prove nothing about the order number or the delivery date. The optional second reader checks both; without it, nobody does.
 - **Writing to a real SAP system.** Reading works on SAP's sandbox, writing is tested against a stand-in only, see above. It handles articles counted in pieces, and its stock figure does not take off what other orders have reserved.
 - **Odoo price lists** with formulas or category rules are refused with an error, not guessed.
 - **Changes and cancellations** are recognised and handed to a person.

@@ -30,6 +30,7 @@ from .erp.odoo import OdooErps
 from .erp.sap import SapErps, SapSettings
 from .gateway import Gateway
 from .intake import MAX_BYTES, UnreadableDocument, reopened
+from .second_reader import SecondReader
 from .store import Store
 
 STATIC = Path(__file__).parent / "web" / "static"
@@ -97,7 +98,8 @@ def desk_from_environment() -> Desk:
         for code, sku in c["aliases"].items():
             if code not in known:
                 store.learn_alias(c["number"], code, sku, "import")
-    return Desk(store, erps, Gateway(env.get("ORDERDESK_MODEL", "anthropic/claude-haiku-5.5"), store), catalog.READER["login"])
+    second = SecondReader() if env.get("ORDERDESK_SECOND_READER") == "1" else None
+    return Desk(store, erps, Gateway(env.get("ORDERDESK_MODEL", "anthropic/claude-haiku-5.5"), store), catalog.READER["login"], second_reader=second)
 
 
 def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: bool | None = None, public: bool = False,

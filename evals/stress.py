@@ -1,6 +1,7 @@
 """What happens when the page is barely readable: are misreadings caught, or do they reach the ERP?
 
     python -m evals.stress                      replay the recorded answers
+    python -m evals.stress --second             the same with the second reader, also recorded
     python -m evals.stress --live --max-usd 0.10
 
 Six orders, each scanned at four levels of damage. The question is not how much the
@@ -23,6 +24,7 @@ from orderdesk.erp.memory import MemoryErps
 from orderdesk.intake import open_file
 from orderdesk.masking import Masker
 from orderdesk.reader import ReadFailed, read_order
+from orderdesk.second_reader import page
 
 from .cases import MAILBOX, pieces, spec
 from .run import DEFAULT_MODEL, TODAY, Recorder
@@ -53,6 +55,7 @@ def main() -> None:
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--live", action="store_true")
     p.add_argument("--build", action="store_true")
+    p.add_argument("--second", action="store_true")
     p.add_argument("--max-usd", type=float, default=0.10)
     a = p.parse_args()
     if a.build:
@@ -61,6 +64,7 @@ def main() -> None:
     recorder.path = recorder.path.with_name("stress_" + recorder.path.name)
     if recorder.path.exists():
         recorder.known = {r["key"]: r for r in map(json.loads, recorder.path.read_text().splitlines())}
+    again = json.loads((HERE / "second" / "stress.json").read_text()) if a.second else {}
     erp = MemoryErps(TODAY).as_user(READER["login"])
     aliases = {c["number"]: c["aliases"] for c in CUSTOMERS}
 
@@ -76,7 +80,7 @@ def main() -> None:
             read = read_order(incoming, recorder, Masker()).order
         except ReadFailed:
             return level, "asked, misread", ["no answer"], []
-        draft = build_draft(read, incoming, erp, aliases, TODAY)
+        draft = build_draft(read, incoming, erp, aliases, TODAY, second=[page(x) for x in again.get(f"{n}-{level}", [])])
         wanted = pieces(spec(customer, language, po, items, columns))
         got = [(x.sku, x.quantity) for x in draft.lines]
         wrong = [f"{w} read as {g}" for w, g in zip(wanted, got) if w != g] + ([] if len(wanted) == len(got) else ["number of lines"])
