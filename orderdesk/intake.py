@@ -10,6 +10,7 @@ import re
 import threading
 from dataclasses import dataclass, field
 from email.utils import parseaddr
+from functools import lru_cache
 from html.parser import HTMLParser
 
 import openpyxl
@@ -68,6 +69,12 @@ def open_file(filename: str, content: bytes, sender: str = "") -> Incoming:
     if mime == "message/rfc822":
         return open_email(content)
     return Incoming(sender=sender, subject=filename, parts=[open_part(filename, mime, content)])
+
+
+@lru_cache(maxsize=32)
+def reopened(name: str, content: bytes, sender: str) -> Incoming:
+    """The same file is looked at several times: when it arrives, when it is read, and for every page on the screen."""
+    return open_file(name, content, sender)
 
 
 def open_email(raw: bytes) -> Incoming:
