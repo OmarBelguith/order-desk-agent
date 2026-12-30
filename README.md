@@ -46,7 +46,7 @@ The one needless question on the 44 orders came in with the checks described nex
 | C | 37 | 8 | 4 | 1 | 5 of 8 |
 | D | 25 | 1 | 1 | 0 | 0 of 8 |
 
-So no set has passed the strict rule on its first run. Set D missed it by one: the agent stopped the order and asked about the payment terms, but quoted only half of them. That is fixed as well, and all four sets now pass, which says little because the agent has been fitted to them. For these sets Claude Haiku 5.5 read the emails as a subagent with the same prompt, not through the API.
+So no set has passed the strict rule on its first run. Set D missed it by one: the agent stopped the order and asked about the payment terms, but quoted only half of them. That is fixed as well, and all four sets now pass, which says little because the agent has been fitted to them. A later search, which planted small mistakes in the code to see what the tests notice, found two more that none of the four sets contained: "200-" for a return was read as an order for 200, and a delivery date given on one line was used for all of them. Both are asked about now. For these sets Claude Haiku 5.5 read the emails as a subagent with the same prompt, not through the API.
 
 **Read these numbers with care.** All orders are made up, and the person who wrote the tests also wrote the agent. They show that the parts work together. They do not show how the agent does on a real company's mail. That is what shadow mode is for. Even 22 out of 22 would only support a claim of 85% (95% confidence), and the scorecard in the app prints that figure next to the good-looking one.
 

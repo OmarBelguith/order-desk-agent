@@ -46,4 +46,5 @@ Something the email leaves open (which size? how many are in "a box"?) counts as
 - "Entered alone" means that the order had no question at all, so it would go in without a person once the customer is on autopilot.
 - Several silent differences sat next to a question that quoted the customer's sentence (a split delivery in A21 and B22, a correction in C03 and C17). A careful clerk would have caught those. The rule counts them anyway.
 - Which question counts as naming a wish was set by hand for a few emails, always before the set was run (`ALSO` in `check.py`). After set B the count was changed to accept one wish quoted in two halves.
+- Two silent changes were found outside the sets, by planting small mistakes in the code: a minus sign was dropped, so "200-" for a return became an order for 200 and could have gone in alone, and a delivery date on one line was used for the whole order. Both are fixed and tested in `tests/test_every_check.py`. They are not in the table.
 - The four sets come from the same brief, so they share their kinds of traps. A real mailbox will hold others.
