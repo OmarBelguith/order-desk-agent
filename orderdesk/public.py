@@ -55,6 +55,7 @@ MODES = {"30025": "auto", "30012": "approve", "10014": "approve", "10033": "appr
 COPIES = 100  # visitors kept at once; the longest idle one goes first and comes back through its list
 ACTIONS = 80  # what one visitor can do before starting over
 BODY = 64 * 1024
+REQUESTS, REBUILDS = 600, 120  # for one address in a minute; a click needs about five, and any of them may be a rebuild
 SECRET = "nothing to protect: everybody may pick everybody in the demo"
 AGAIN = "/api/demo/again"
 VISITOR = re.compile(r"[0-9a-f]{32}")
@@ -172,6 +173,19 @@ class Copy:
             self.store.engine.dispose()
 
 
+class Limit:
+    """How often each address came in this minute. One server only counts for itself; a budget at the host is the real end."""
+
+    def __init__(self, most: int, now=time.monotonic):
+        self.most, self.now, self.minute, self.seen = most, now, 0, {}
+
+    def reached(self, address: str) -> bool:
+        if (minute := int(self.now() // 60)) != self.minute:
+            self.minute, self.seen = minute, {}
+        self.seen[address] = self.seen.get(address, 0) + 1
+        return self.seen[address] > self.most
+
+
 class PublicDemo:
     """The ASGI app. It finds the visitor's copy and hands the request to it."""
 
@@ -184,6 +198,7 @@ class PublicDemo:
         self.samples = {name: gallery.build(name, TODAY, number) for name, number in NUMBERS.items()}
         self.copies: OrderedDict[str, Copy] = OrderedDict()
         self.most, self.replays = copies, asyncio.Semaphore(2)
+        self.requests, self.rebuilds = Limit(REQUESTS), Limit(REBUILDS)
         self.shell = Copy(self).app  # serves the page and its files, which are the same for everybody
 
     def sample(self, name: str) -> tuple[str, bytes]:
@@ -201,6 +216,10 @@ class PublicDemo:
             return await self.shell(scope, receive, send)
         headers = dict(scope["headers"])
         visitor, state = (headers.get(f"x-demo-{k}".encode(), b"").decode("latin-1") for k in ("visitor", "state"))
+        # Vercel sets this header itself. On another host the nearest address may be a proxy that everybody shares, so nothing is counted
+        address = headers.get(b"x-vercel-forwarded-for", b"").decode("latin-1")
+        if address and (self.requests.reached(address) or (path == AGAIN and self.rebuilds.reached(address))):
+            return await _say(429, "That was a lot at once. Wait a minute, then go on.")(scope, receive, send)
         if not VISITOR.fullmatch(visitor):
             return await _say(400, "Open the demo's start page first.")(scope, receive, send)
         body = await _body(receive, BODY * 4 if path == AGAIN else BODY)

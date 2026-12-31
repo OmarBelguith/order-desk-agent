@@ -329,8 +329,8 @@ function draftPanels(o, editable) {
     const src = l.from?.source || {}, asked = asks.some((f) => f.line === i) && l.from;
     const said = l.from && h("div", { class: "said" }, "Customer wrote: ", [src.quantity, src.unit, src.supplier_article || src.customer_article || src.ean, src.description].filter(Boolean).join(" "));
     if (!editable) return h("tr", { class: asked ? "asks" : "" }, h("td", null, i + 1), h("td", { class: "art" }, h("strong", null, l.sku || "Article not known"), h("div", { class: "small" }, l.from?.article), said),
-      h("td", { class: "num" }, l.quantity === "" ? "?" : count(l.quantity)), h("td", { class: "num" }, l.price === "" ? "?" : money(l.price, 4)), h("td", { class: "num" }, money(Number(l.quantity || 0) * Number(l.price || 0))));
-    const amount = h("td", { class: "num" }, money(Number(l.quantity || 0) * Number(l.price || 0)));
+      h("td", { class: "num q", "data-label": "Pieces" }, l.quantity === "" ? "?" : count(l.quantity)), h("td", { class: "num p", "data-label": "Price each" }, l.price === "" ? "?" : money(l.price, 4)), h("td", { class: "num sum", "data-label": "Amount" }, money(Number(l.quantity || 0) * Number(l.price || 0))));
+    const amount = h("td", { class: "num sum", "data-label": "Amount" }, money(Number(l.quantity || 0) * Number(l.price || 0)));
     const again = () => { sum(); amount.textContent = money(Number(l.quantity || 0) * Number(l.price || 0)); };
     const priceBox = h("input", { class: "num", type: "number", step: "any", min: "0", "aria-label": `Price per piece, line ${i + 1}`, value: l.price === "" ? "" : String(Number(l.price)), oninput: (e) => { l.price = e.target.value; again(); } });
     const first = l.from?.candidates || [];
@@ -342,9 +342,9 @@ function draftPanels(o, editable) {
     return h("tr", { class: asked ? "asks" : "" }, h("td", null, i + 1),
       h("td", { class: "art" }, h("select", { "aria-label": `Article, line ${i + 1}`, onchange: act((e) => choose(e.target.value)) },
         h("option", { value: "" }, "Choose an article"), suggested.length > 0 && h("optgroup", { label: "Suggestions" }, suggested.map(option)), h("optgroup", { label: "All articles" }, master.articles.filter((a) => !suggested.includes(a)).map(option))), said, use),
-      h("td", { class: "q" }, h("input", { class: "num", type: "number", min: "1", step: "1", "aria-label": `Pieces, line ${i + 1}`, value: l.quantity === "" ? "" : String(Number(l.quantity)), oninput: (e) => { l.quantity = e.target.value; again(); } })),
-      h("td", { class: "p" }, priceBox), amount,
-      h("td", null, h("button", { class: "link small", "aria-label": `Remove line ${i + 1}`, onclick: () => { form.lines.splice(i, 1); drawLines(); sum(); } }, "Remove")));
+      h("td", { class: "q", "data-label": "Pieces" }, h("input", { class: "num", type: "number", min: "1", step: "1", "aria-label": `Pieces, line ${i + 1}`, value: l.quantity === "" ? "" : String(Number(l.quantity)), oninput: (e) => { l.quantity = e.target.value; again(); } })),
+      h("td", { class: "p", "data-label": "Price each" }, priceBox), amount,
+      h("td", { class: "off" }, h("button", { class: "link small", "aria-label": `Remove line ${i + 1}`, onclick: () => { form.lines.splice(i, 1); drawLines(); sum(); } }, "Remove")));
   }));
 
   const known = (label, value) => h("div", null, h("span", null, label), h("strong", null, value));
@@ -404,13 +404,13 @@ async function scorecardScreen() {
       h("div", null, h("strong", null, all.clean ? `${all.clean_right} of ${all.clean}` : "–"), h("span", { class: "soft" }, all.clean ? `right when sure. Enough to claim ${percent(all.supported_accuracy)}, not more` : "right when sure")),
       h("div", null, h("strong", null, `$${money(budget.spent_usd, 3)}`), h("span", { class: "soft" }, `model cost this month, cap $${money(budget.cap_usd)}. `),
         manager && h("button", { class: "link small", onclick: act(async () => { const usd = await ask("New monthly cap in US dollars", budget.cap_usd, "number"); if (usd !== null) { await api("budget", { usd: Number(usd) }); show(); } }) }, "Change the cap"))),
-    h("div", { class: "panel scroll" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Customer"), h("th", null, "Last 20 compared orders"), h("th", { class: "num" }, "No question"), h("th", null, "The agent may"))),
+    h("div", { class: "panel scroll" }, h("table", { class: "card" }, h("thead", null, h("tr", null, h("th", null, "Customer"), h("th", null, "Last 20 compared orders"), h("th", { class: "num" }, "No question"), h("th", null, "The agent may"))),
       h("tbody", null, data.customers.map((c) => {
         const select = h("select", { class: "mode", "aria-label": `What the agent may do for ${c.name}`, disabled: !manager, onchange: act(async () => { try { await api(`customers/${c.number}/mode`, { mode: select.value }); toast(`${c.name}: ${MODES[select.value]}.`); } finally { show(); } }) },
           data.modes.map((m) => h("option", { value: m, selected: m === c.mode, disabled: m === "auto" && !c.bar_met && c.mode !== "auto" }, MODES[m])));
         return h("tr", null, h("td", null, h("strong", null, c.name), h("div", { class: "soft small" }, c.clerk)),
           h("td", null, h("div", { class: "track" }, c.last.map(dot), Array.from({ length: Math.max(0, 20 - c.last.length) }, () => h("i"))), h("div", { class: "small soft" }, c.bar_met ? "Has earned it." : "Missing: " + c.missing.join(", ") + ".")),
-          h("td", { class: "num" }, percent(c.touchless_rate)), h("td", null, select));
+          h("td", { class: "num", "data-label": "Needed no question" }, percent(c.touchless_rate)), h("td", { "data-label": "The agent may" }, select));
       })))),
     all?.weeks.length > 1 && h("p", { class: "soft small" }, "Needed no question, by week: ", all.weeks.map((w) => `${w.week} ${percent(w.touchless / w.orders)}`).join(", ")),
     h("p", { class: "key" }, [["sure", "sure and right"], ["asked", "asked a person"], ["wrong", "sure and wrong, or not settled yet"]].map(([k, t]) => h("span", null, h("span", { class: "track" }, h("i", { class: k })), t))));
@@ -428,8 +428,8 @@ async function logScreen() {
 
 function logTable(entries) {
   return h("table", { class: "log" }, h("thead", null, h("tr", null, h("th", { class: "num" }, "No."), h("th", null, "Time"), h("th", null, "Who"), h("th", null, "What"), h("th", null, "Order"), h("th", null, "Details"))),
-    h("tbody", null, entries.map((e) => h("tr", null, h("td", { class: "num" }, e.seq), h("td", null, when(e.at)), h("td", null, e.actor, e.acting_for && e.acting_for !== e.actor && h("div", { class: "soft" }, "for " + e.acting_for)), h("td", null, e.action),
-      h("td", null, e.order_id && h("a", { href: "/orders/" + e.order_id }, e.order_id)), h("td", null, h("code", null, details(e.detail)))))));
+    h("tbody", null, entries.map((e) => h("tr", null, h("td", { class: "num" }, e.seq), h("td", null, when(e.at)), h("td", null, e.actor, e.acting_for && e.acting_for !== e.actor && h("div", { class: "soft" }, "for " + e.acting_for)), h("td", null, h("b", null, e.action)),
+      h("td", { "data-label": e.order_id ? "Order" : null }, e.order_id && h("a", { href: "/orders/" + e.order_id }, e.order_id)), h("td", null, h("code", null, details(e.detail)))))));
 }
 
 const details = (d) => Object.entries(d).filter(([, v]) => v !== null && !(Array.isArray(v) && !v.length)).map(([k, v]) => `${k.replaceAll("_", " ")}: ${k === "flags" ? v.map((f) => f.code).join(", ") : typeof v === "object" ? JSON.stringify(v) : v}`).join("; ");

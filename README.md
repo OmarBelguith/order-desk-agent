@@ -2,6 +2,8 @@
 
 Business customers still send purchase orders by email: a PDF, a spreadsheet, a crooked scan, two lines typed on a phone. Someone retypes each one into the ERP. This agent does that work, and it has to earn the right to: it first runs beside the clerks without writing anything, and gets write access for one customer at a time once its record is good enough.
 
+**[Try it in your browser](https://order-desk-agent.vercel.app)** with nine sample orders. No sign-up, no key.
+
 ![An order read from a scan, checked and entered in Odoo](docs/order.png)
 
 ## What happens to an order
@@ -88,16 +90,27 @@ A manager can let the agent write on its own for a customer after 20 compared or
 
 - **Each visitor gets a private copy**: an own desk, database and ERP in memory. Visitors cannot send files of their own.
 - **The model's answers are recorded** (`orderdesk/demo/answers.jsonl`) from real calls to Claude Haiku 5.5. Everything after the model runs live.
+- **Nobody can run up a model bill**, because there is no model behind it. The hosting still costs money. On Vercel, one address gets 600 requests a minute, 120 of them rebuilds, on each server. That slows one script down but not many machines, so set a spending limit there too.
 - **The server may forget.** The browser keeps the list of what its visitor did, and a server that does not know the visitor does it again on a fresh copy, with the same result down to the last hash in the log. So it runs on hosts that stop idle servers or start several.
 
 `python -m orderdesk.public record --max-usd 0.10` records the answers again after a change to the prompt, the schema or a sample.
 
 ## Run it
 
-Python 3.12 or newer, and a key for [OpenRouter](https://openrouter.ai) or any other server with an OpenAI-style chat API.
+Python 3.12 or newer.
 
 ```bash
+git clone https://github.com/OmarBelguith/order-desk-agent && cd order-desk-agent
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
+
+# without a key: the public demo with its recorded answers, on http://localhost:8080
+PORT=8080 python -m orderdesk.public
+```
+
+To send your own orders, it needs a key for [OpenRouter](https://openrouter.ai) or any other server with an OpenAI-style chat API.
+
+```bash
 export OPENROUTER_API_KEY=...
 
 # the quick way, with an ERP in memory

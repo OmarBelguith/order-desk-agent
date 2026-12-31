@@ -81,3 +81,13 @@ def test_the_request_is_strict(store):
     schema = strict_schema(ReadOrder)
     assert set(schema["required"]) == set(ReadOrder.model_fields) and schema["additionalProperties"] is False
     assert '"default"' not in json.dumps(schema)
+
+
+def test_without_a_key_the_message_says_what_to_do(monkeypatch):
+    for name in ("ORDERDESK_MODEL_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    refused = httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(401)))
+    with pytest.raises(ModelUnavailable, match="Set OPENROUTER_API_KEY"):
+        Gateway("anthropic/claude-haiku-5.5", client=refused).complete([{"role": "user", "content": "x"}], "s", {})
+    with pytest.raises(ModelUnavailable, match="HTTP 401"):
+        Gateway("anthropic/claude-haiku-5.5", client=refused, api_key="wrong").complete([{"role": "user", "content": "x"}], "s", {})
