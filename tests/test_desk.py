@@ -1,14 +1,17 @@
 """The whole way from inbox to ERP, with a scripted model."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
 
+import httpx
 import pytest
 
-from orderdesk.desk import Conflict, NotAllowed
+from orderdesk.desk import Conflict, Desk, NotAllowed
 from orderdesk.domain import Draft, OrderLine, SalesOrder
-from orderdesk.erp.base import ERPDenied, ERPUnavailable
+from orderdesk.erp.base import ERPDenied, ERPUnavailable, ERPUnreachable
 from orderdesk.erp.memory import MemoryERP
+from orderdesk.erp.odoo import OdooErps
 from orderdesk.gateway import ModelUnavailable
 
 from .conftest import USERS, letter, reading
@@ -181,9 +184,68 @@ def test_a_failed_write_is_reported_and_can_be_repeated(desk, erps, send, monkey
         raise ERPUnavailable("timeout")
     with monkeypatch.context() as m:
         m.setattr(MemoryERP, "create_order", down)
-        with pytest.raises(Conflict, match="not entered"):
+        with pytest.raises(Conflict, match="may still arrive"):
             desk.approve(order_id, JONAS, drafted(desk, order_id), [])
     assert desk.store.order(order_id)["status"] == "review"
+    later(desk, minutes=3)
+    assert desk.approve(order_id, JONAS, drafted(desk, order_id), [])
+
+
+def later(desk, minutes: int) -> None:
+    desk.store.clock = lambda: datetime.now(UTC) + timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize("erp_down", [False, True])
+def test_an_order_that_arrives_late_is_not_entered_twice(desk, erps, send, monkeypatch, erp_down):
+    """The desk stops waiting, the clerk approves again, and only then does the ERP finish the first attempt."""
+    desk.set_mode("10014", "approve", PETRA)
+    order_id = send()
+    real, on_its_way = MemoryERP.create_order, []
+
+    def down(self, origin):
+        raise ERPUnavailable("no answer")
+
+    def slow(self, order, origin):
+        on_its_way.append((self, order, origin))
+        if erp_down:  # the look afterwards gets no answer either
+            m.setattr(MemoryERP, "find_by_origin", down)
+        raise ERPUnavailable("timeout")
+    with monkeypatch.context() as m:
+        m.setattr(MemoryERP, "create_order", slow)
+        with pytest.raises(Conflict, match="may still arrive"):
+            desk.approve(order_id, JONAS, drafted(desk, order_id), [])
+    desk = Desk(desk.store, desk.erps, desk.gateway, desk.reader_login, workers=0)  # a restart does not forget it
+    for _ in range(2):
+        with pytest.raises(Conflict, match="Approve again in 3 min"):
+            desk.approve(order_id, JONAS, drafted(desk, order_id), [])
+    arrived = real(*on_its_way[0])
+    assert desk.approve(order_id, JONAS, drafted(desk, order_id), []) == arrived
+    assert [o.reference for o in erps.stored if o.origin == desk.origin(order_id)] == [arrived]
+
+
+def test_an_erp_that_was_never_reached_can_be_tried_again_at_once(desk, send, monkeypatch):
+    desk.set_mode("10014", "approve", PETRA)
+    order_id = send()
+
+    def unreachable(self, order, origin):
+        raise ERPUnreachable("The ERP cannot be reached.")
+    with monkeypatch.context() as m:
+        m.setattr(MemoryERP, "create_order", unreachable)
+        with pytest.raises(Conflict, match="cannot be reached"):
+            desk.approve(order_id, JONAS, drafted(desk, order_id), [])
+    assert desk.approve(order_id, JONAS, drafted(desk, order_id), [])
+
+
+def test_after_a_restart_an_interrupted_order_is_not_entered_again_at_once(desk, erps, send):
+    desk.set_mode("10014", "approve", PETRA)
+    order_id = send()
+    desk.store.update(order_id, status="writing")
+    desk.resume()
+    before = len(erps.stored)
+    with pytest.raises(Conflict, match="Approve again in"):
+        desk.approve(order_id, JONAS, drafted(desk, order_id), [])
+    assert len(erps.stored) == before
+    later(desk, minutes=3)
     assert desk.approve(order_id, JONAS, drafted(desk, order_id), [])
 
 
@@ -259,3 +321,13 @@ def test_terms_a_clerk_has_accepted_are_not_asked_about_again(desk, gateway):
             assert desk.store.order(ids[0])["status"] == "review"
             desk.approve(ids[0], USERS["jonas"], order.model_dump(), ["payment_terms"])
     assert desk.store.order(ids[1])["status"] == "ready"
+
+
+@pytest.mark.parametrize("error, kind", [(httpx.ConnectError, ERPUnreachable), (httpx.ConnectTimeout, ERPUnreachable), (httpx.ReadTimeout, ERPUnavailable)])
+def test_odoo_tells_no_connection_from_no_answer(error, kind):
+    def network(request):
+        raise error("", request=request)
+    odoo = OdooErps("http://odoo", "db", {"jonas": "key"}, httpx.Client(transport=httpx.MockTransport(network)))
+    with pytest.raises(ERPUnavailable) as caught:
+        odoo.as_user("jonas").call("sale.order", "create")
+    assert type(caught.value) is kind

@@ -20,6 +20,10 @@ class ERPUnavailable(ERPError):
     """No usable answer. After a write, this means the outcome is unknown."""
 
 
+class ERPUnreachable(ERPUnavailable):
+    """No connection was made, so the request never arrived."""
+
+
 class Credit(NamedTuple):
     limit: Decimal | None  # None: no limit
     used: Decimal
@@ -30,6 +34,7 @@ class ERP(Protocol):
     """One connection, opened with one person's own credentials."""
 
     login: str
+    settle_seconds: int  # how long a write that got no answer may still go through
 
     # reading
     def customers(self) -> list[Customer]: ...

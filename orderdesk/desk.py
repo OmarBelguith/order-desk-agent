@@ -13,6 +13,7 @@ Statuses
 
 from __future__ import annotations
 
+import math
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
@@ -23,7 +24,7 @@ from rapidfuzz import fuzz
 from . import scorecard as sc
 from .checks import build_draft, terms_key
 from .domain import Draft, OrderLine, ReadOrder, SalesOrder, Severity, StoredOrder
-from .erp.base import ERPDenied, ERPError, Erps, ERPUnavailable
+from .erp.base import ERPDenied, ERPError, Erps, ERPUnavailable, ERPUnreachable
 from .gateway import CapReached, Gateway, ModelUnavailable
 from .intake import UnreadableDocument, reopened
 from .masking import Masker
@@ -81,6 +82,7 @@ class Desk:
             self.store.update(order["id"], status="received")
             self._start(order["id"], False)
         for order in self.store.list_orders({"writing"}):
+            self.store.write_log(AGENT, "write interrupted", order["id"], unanswered=True)
             self.store.update(order["id"], status="review", note="Interrupted while writing. Approve again: an order that already "
                               "reached the ERP is found and not entered twice.")
 
@@ -205,11 +207,12 @@ class Desk:
         self.store.update(order_id, final=order.model_dump(mode="json"))
         started = time.monotonic()
         self.store.step(order_id, "write", "running")
+        unanswered = False
 
-        def stop(note: str) -> None:
+        def stop(note: str) -> None:  # the log comes first: once the status changes, the next person can approve
+            self.store.write_log(actor, "write failed", order_id, acting_for=login, reason=note, **({"unanswered": True} if unanswered else {}))
             self.store.step(order_id, "write", "failed", note, _ms(started))
             self.store.update(order_id, status="review", note=note)
-            self.store.write_log(actor, "write failed", order_id, acting_for=login, reason=note)
 
         try:
             if login is None:
@@ -217,15 +220,21 @@ class Desk:
             erp = self.erps.as_user(login)
             stored = erp.find_by_origin(self.origin(order_id))  # an earlier attempt may have got through
             if stored is None:
+                if wait := self._settling(order_id, erp.settle_seconds):
+                    raise ERPUnavailable(f"The last attempt got no answer, so the order may still arrive in the ERP. Don't enter it by hand. "
+                                         f"Approve again in {wait} min.")
                 try:
                     erp.create_order(order, self.origin(order_id))
+                except ERPUnreachable:
+                    raise
                 except ERPUnavailable:
-                    pass  # the answer was lost; whether the order was too is what the next lines find out
+                    unanswered = True  # the order may be in, on its way or lost; the next line finds out only the first
                 stored = erp.find_by_origin(self.origin(order_id))
             if stored is None:
-                raise ERPUnavailable("The ERP did not confirm the order. It was not entered.")
+                raise ERPUnavailable("The ERP did not confirm the order.")
         except ERPError as exc:
-            stop(str(exc))
+            stop("The ERP did not confirm the order. It may still arrive, so don't enter it by hand. Approve again in a few minutes: "
+                 "if it has arrived, it is found and not entered twice." if unanswered else str(exc))
             return None
         check = sc.compare(order, stored)
         if not check["same"]:
@@ -238,6 +247,14 @@ class Desk:
         self.store.write_log(actor, "written", order_id, acting_for=login, reference=stored.reference,
                              order=order.model_dump(mode="json"))
         return stored.reference
+
+    def _settling(self, order_id: int, seconds: int) -> int:
+        """Minutes until a write that got no answer can no longer go through. Read from the log, so a restart or a second process knows it too."""
+        last = next((e["at"] for e in self.store.read_log(order_id=order_id, newest_first=True) if e["detail"].get("unanswered")), None)
+        if last is None:
+            return 0
+        passed = (datetime.fromisoformat(self.store.now()) - datetime.fromisoformat(last)).total_seconds()
+        return max(0, math.ceil((seconds - passed) / 60))
 
     # ---------- what people do ----------
 

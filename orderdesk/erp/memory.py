@@ -49,6 +49,8 @@ class MemoryErps:
 
 
 class MemoryERP:
+    settle_seconds = 180
+
     def __init__(self, shared: MemoryErps, login: str):
         self._s, self.login = shared, login
 
