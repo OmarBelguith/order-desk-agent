@@ -80,7 +80,7 @@ A manager can let the agent write on its own for a customer after 20 compared or
 | Whose rights does it use? | The responsible clerk's own Odoo key. There is no shared service account that can write. The live test proves that Odoo itself refuses a clerk who is not responsible for the customer. |
 | What does the model get to see? | Text with personal data masked. A scan is sent as an image, **unmasked**, and the log records it. |
 | Can an email talk it into something? | It can only change what is copied into fields. Prices, limits and the decision are code. |
-| Can it enter an order twice? | Each order carries a mark in the ERP, and a second attempt finds the first. Tested with an answer that gets lost after the write. |
+| Can it enter an order twice? | Each order carries a mark in the ERP, and a second attempt finds the first. If the ERP does not answer, the desk waits before it sends the order again, because the first may still arrive. Tested with answers that get lost and orders that arrive late. |
 | Who did what? | Every step is in a log where each entry carries the hash of the one before. Export is one JSON object per line. |
 | What can it cost? | A monthly cap. The most a call can cost is reserved first, so parallel orders cannot overshoot it. |
 

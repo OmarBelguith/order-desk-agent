@@ -18,7 +18,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 from ..domain import Address, Article, Customer, OrderLine, SalesOrder, StoredOrder
-from .base import Credit, ERPDenied, ERPError, ERPUnavailable
+from .base import Credit, ERPDenied, ERPError, ERPUnavailable, ERPUnreachable
 
 MASTER_DATA_SECONDS = 60
 PAGE = 200
@@ -79,6 +79,8 @@ class SapErps:
 
 
 class SapERP:
+    settle_seconds = 1200  # a work process gets 600 by default (rdisp/max_wprun_time), and is said to take up to twice that
+
     def __init__(self, shared: SapErps, login: str):
         self._s, self.login = shared.settings, login
         self._logins = shared.logins
@@ -96,6 +98,8 @@ class SapERP:
     def _send(self, method: str, service: str, path: str, **more) -> httpx.Response:
         try:
             return self._client.request(method, f"{self._s.url.rstrip('/')}/sap/opu/odata/sap/{service}/{path}", **more)
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+            raise ERPUnreachable("SAP cannot be reached.") from exc
         except httpx.HTTPError as exc:
             raise ERPUnavailable("SAP did not answer.") from exc
 
