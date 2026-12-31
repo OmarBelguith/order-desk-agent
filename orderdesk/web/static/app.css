@@ -156,6 +156,20 @@ summary { cursor: pointer; font-weight: 600; }
   main { padding: 18px 16px 50px; } .bar { padding: 8px 16px; gap: 8px 14px; } .bar nav { order: 3; flex-basis: 100%; overflow-x: auto; }
   .steps, .samples, .drop, .three { grid-template-columns: 1fr; } .welcome { padding-top: 32px; } .steps li { border-left: 0; }
   .inbox .hide { display: none; }
+  .bar nav { gap: 0; } .bar nav a { padding: 8px 9px; font-size: 14px; }
+  /* wide tables become one block for each row, so nothing hides behind a sideways scroll */
+  .lines, .lines tbody, .card, .card tbody, .log, .log tbody { display: block; }
+  .lines thead, .card thead, .log thead { display: none; }
+  .lines tr, .card tr, .log tr { display: grid; gap: 8px 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .lines tr:last-child, .card tr:last-child, .log tr:last-child { border-bottom: 0; }
+  .lines td, .card td, .log td { padding: 0; border: 0; width: auto; min-width: 0; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: var(--soft); text-align: left; }
+  .lines tr { grid-template-columns: 14px 1fr 1fr 1fr; } .lines .art { grid-column: 2 / -1; } .lines .q { grid-column: 2; } .lines .num { text-align: left; }
+  .lines .num input, .lines input.num { text-align: left; } .lines .off { grid-column: 2 / -1; }
+  .lines .sum { font-variant-numeric: tabular-nums; }
+  .card tr { grid-template-columns: 1fr; } .card .num { text-align: left; }
+  .log tr { grid-template-columns: auto auto 1fr; } .log .num { text-align: left; } .log td:nth-child(n+5), .log td:nth-child(3) { grid-column: 1 / -1; } .log td:empty { display: none; } .log td[data-label]::before { display: inline; content: attr(data-label) " "; }
+  .log td:nth-child(3) { order: 1; } .log td:nth-child(6) { order: 2; }
 }
 
 dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); padding: 0; width: min(440px, 92vw); }

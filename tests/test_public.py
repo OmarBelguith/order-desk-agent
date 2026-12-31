@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from orderdesk.public import ACTIONS, NUMBERS, PublicDemo, Recorded, load, make_snapshot, save
+from orderdesk.public import ACTIONS, NUMBERS, REBUILDS, REQUESTS, Limit, PublicDemo, Recorded, load, make_snapshot, save
 
 PETRA, JONAS = "petra@kranich.example", "jonas@kranich.example"
 WANTED = {"clean-pdf": ("written", set()), "wrong-price": ("review", {"price_mismatch"}), "trick": ("review", {"instruction", "price_mismatch"}),
@@ -186,3 +186,31 @@ def test_the_page_itself_needs_no_copy(snapshot):
     http = TestClient(PublicDemo(snapshot))
     assert http.get("/").status_code == 200 and http.get("/static/app.js").status_code == 200
     assert http.get("/api/demo").json()["public"] is True
+
+
+def test_one_address_cannot_keep_the_server_busy(snapshot):
+    demo, now = PublicDemo(snapshot), [0.0]
+    demo.requests, demo.rebuilds = Limit(5, lambda: now[0]), Limit(2, lambda: now[0])
+    http = TestClient(demo)
+
+    def ask(address, path="/api/people"):
+        headers = {"X-Demo-Visitor": "a" * 32} | ({"X-Vercel-Forwarded-For": address} if address else {})
+        if path == "/api/demo/again":
+            return http.post(path, headers=headers, json={"did": [], "method": "GET", "path": "/api/people"}).status_code
+        return http.get(path, headers=headers).status_code
+    assert [ask("1.1.1.1", "/api/demo/again") for _ in range(3)] == [200, 200, 429]
+    assert [ask("1.1.1.1") for _ in range(3)] == [200, 200, 429]
+    assert ask("2.2.2.2") == 200
+    assert {ask(None) for _ in range(8)} == {200}  # no address known: a proxy may stand for everybody
+    now[0] = 61
+    assert ask("1.1.1.1") == 200
+    assert REQUESTS > REBUILDS > 60
+
+
+def test_what_is_the_same_for_everybody_may_be_cached_and_nothing_else(snapshot):
+    http = TestClient(PublicDemo(snapshot))
+    for path in ("/", "/send", "/static/app.js", "/static/preview.png", "/api/demo"):
+        assert "s-maxage" in http.get(path).headers["cache-control"], path
+    assert http.get("/api/people", headers={"X-Demo-Visitor": "b" * 32}).headers["cache-control"] == "no-store"
+    assert "s-maxage" not in http.get("/nothing-here").headers.get("cache-control", "")
+    assert 'property="og:image"' in http.get("/").text

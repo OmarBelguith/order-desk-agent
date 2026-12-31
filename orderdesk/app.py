@@ -16,7 +16,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -83,6 +83,16 @@ class Cap(BaseModel):
     usd: float
 
 
+PREVIEW = """<meta name="description" content="Customers email their orders. This agent enters them in the ERP, and asks a person when something is off.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="An AI agent that has to earn the right to enter orders">
+<meta property="og:description" content="The AI only copies what the email says. Code checks every price and decides. Try it with nine sample orders, no sign-up.">
+<meta property="og:image" content="https://order-desk-agent.vercel.app/static/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">"""  # what LinkedIn, X and chats show for a link to the public demo
+
+
 def desk_from_environment() -> Desk:
     env = os.environ
     store = Store(env.get("ORDERDESK_DB", "sqlite:///orderdesk.db"), float(env.get("ORDERDESK_MONTHLY_CAP_USD", "5")))
@@ -119,6 +129,7 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
 
     app = FastAPI(title="Order desk", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.desk = desk
+    start_page = (STATIC / "index.html").read_text().replace("<!--preview-->", PREVIEW if public else "")
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -129,6 +140,8 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
         response.headers["Referrer-Policy"] = "no-referrer"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        if public and response.status_code == 200 and (request.url.path == "/api/demo" or not request.url.path.startswith("/api/")):
+            response.headers["Cache-Control"] = "public, max-age=0, s-maxage=3600"  # the same for everybody, so a CDN may answer
         return response
 
     for kind, status in ((Conflict, 409), (NotAllowed, 403), (ERPDenied, 403), (ERPError, 502), (UnreadableDocument, 422)):
@@ -343,6 +356,6 @@ def create_app(desk: Desk | None = None, users: list[dict] | None = None, demo: 
     def index(page: str = "", order_id: int = 0):
         if page not in ("", "scorecard", "log", "send"):
             raise HTTPException(404)
-        return FileResponse(STATIC / "index.html")
+        return HTMLResponse(start_page)
 
     return app
