@@ -2,7 +2,7 @@
 
 const app = document.getElementById("app");
 const SOURCE = "https://github.com/omarbelguith/order-desk-agent";
-let me = null, master = null, timer = null, filter = "all", about = { public: false }, play = null;
+let me = null, master = null, timer = null, filter = "all", about = { public: false }, play = null, turn = 0;
 
 function h(tag, attributes, ...children) {
   const element = document.createElement(tag);
@@ -106,17 +106,22 @@ document.addEventListener("click", (event) => {
   go(link.getAttribute("href"));
 });
 
+// Each call takes the next turn. A screen that was still loading when a later one began sees that and stays off the page.
 async function show() {
+  const mine = ++turn;
   clearTimeout(timer);
   const path = location.pathname;
   about = about.model ? about : await fetch("/api/demo").then((r) => r.json()).catch(() => about);
+  if (mine !== turn) return;
   if (!me) {
-    me = await api("me").catch(() => null);
+    const person = await api("me").catch(() => null);
+    if (mine !== turn) return;
+    me = person;
     if (!me) return signIn();
   }
   const id = path.match(/^\/orders\/(\d+)$/)?.[1];
   const screen = id ? () => orderScreen(id) : { "/scorecard": scorecardScreen, "/log": logScreen, "/send": sendScreen }[path] || inboxScreen;
-  try { await screen(); } catch (error) { frame(h("div", { class: "panel empty" }, h("strong", null, error.message), h("a", { href: "/" }, "Back to the inbox"))); }
+  try { await screen(); } catch (error) { if (mine === turn) frame(h("div", { class: "panel empty" }, h("strong", null, error.message), h("a", { href: "/" }, "Back to the inbox"))); }
 }
 
 function frame(...content) {
@@ -166,7 +171,8 @@ async function welcome(people, what) {
 }
 
 async function signIn() {
-  const people = await api("people");
+  const mine = turn, people = await api("people");
+  if (mine !== turn) return;
   const what = { clerk: "Clerk. Sees and enters orders of their own customers", manager: "Manager. Sees everything, sets how far the agent may go", auditor: "Auditor. Reads the decision log, changes nothing" };
   if (about.public) return welcome(people, what);
   app.replaceChildren(h("main", { class: "signin" }, h("h1", null, "Order desk"),
@@ -178,7 +184,8 @@ async function signIn() {
 // ---------- inbox ----------
 
 async function inboxScreen() {
-  const orders = await api("orders");
+  const mine = turn, orders = await api("orders");
+  if (mine !== turn) return;
   const groups = { all: ["All", () => true], open: ["Needs a person", (o) => ["review", "ready", "failed"].includes(o.status) || o.different],
     shadow: ["Shadow", (o) => ["shadow", "compared"].includes(o.status)], done: ["In the ERP", (o) => o.status === "written"] };
   const shown = orders.filter(groups[filter][1]);
@@ -201,10 +208,12 @@ async function inboxScreen() {
 const STEPS = { arrive: "Arrive", read: "Read", match: "Match", check: "Check", decide: "Decide", write: "Write" };
 
 async function orderScreen(id) {
-  const o = await api("orders/" + id);
+  const mine = turn, o = await api("orders/" + id);
+  if (mine !== turn) return;
   const busy = ["received", "working", "writing"].includes(o.status);
   const editable = ["review", "ready"].includes(o.status) && !o.reference && me.role !== "auditor";
   if (editable && !master) master = await api("master-data");
+  if (mine !== turn) return;
   const steps = Object.fromEntries(o.steps.map((s) => [s.name, s]));
   const right = [];
   if (o.note) right.push(h("div", { class: "panel banner " + (o.status === "rejected" ? "" : "bad") }, o.note));
@@ -392,7 +401,8 @@ function history_(entries) {
 // ---------- scorecard ----------
 
 async function scorecardScreen() {
-  const [data, budget] = await Promise.all([api("scorecard"), api("budget")]);
+  const mine = turn, [data, budget] = await Promise.all([api("scorecard"), api("budget")]);
+  if (mine !== turn) return;
   const all = data.all, manager = me.role === "manager";
   const dot = (x) => h("a", { href: "/orders/" + x.id, class: x.same || x.right === "agent" ? (x.clean ? "sure" : "asked") : x.clean ? "wrong" : "asked", title: `Order ${x.id}`, "aria-label": `Order ${x.id}` });
   frame(
@@ -419,7 +429,8 @@ async function scorecardScreen() {
 // ---------- decision log ----------
 
 async function logScreen() {
-  const { entries, broken_at } = await api("log");
+  const mine = turn, { entries, broken_at } = await api("log");
+  if (mine !== turn) return;
   frame(h("div", { class: "head" }, h("div", null, h("h1", null, "Decision log"), h("p", null, "Every step, by whom and with whose rights. Each entry carries the fingerprint of the one before it, so a later change shows.")),
     h("button", { onclick: act(() => download("/api/log.jsonl", "decision-log.jsonl")) }, "Export for a security system")),
     h("div", { class: "panel banner " + (broken_at ? "bad" : "go") }, broken_at ? `The chain is broken at entry ${broken_at}. Someone changed or removed entries.` : "The chain is intact."),
@@ -437,7 +448,8 @@ const details = (d) => Object.entries(d).filter(([, v]) => v !== null && !(Array
 // ---------- sending ----------
 
 async function sendScreen() {
-  const samples = await api("samples");
+  const mine = turn, samples = await api("samples");
+  if (mine !== turn) return;
   const file = h("input", { type: "file", accept: ".eml,.pdf,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.tif,.tiff" }), sender = h("input", { type: "email", placeholder: "einkauf@windhof-metallbau.example" });
   const sent = new Set(me.public ? copy.read().did.map((a) => a.path) : []);
   const arrive = ({ id, new: fresh }) => { if (!fresh) toast("This exact message arrived before, so there is only one order."); else if (me.public) play = id; go("/orders/" + id); };
